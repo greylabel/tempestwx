@@ -14,14 +14,30 @@ by the Tempest Weather API. The hierarchy mirrors HTTP status code categories:
     - InternalServerError (500)
     - BadGatewayError (502)
     - ServiceUnavailableError (503)
+    - GatewayTimeoutError (504)
+  - UnexpectedResponseError: Redirects and bodies that are not a JSON object
 
-Each exception includes the original request and response for debugging.
+Each exception includes the request and response for debugging. The bearer token
+is redacted from the attached request so it can't end up in logs.
 The get_error() function maps status codes to appropriate exception classes.
 """
+
+from dataclasses import replace
 
 from httpx2 import codes
 
 from .base import Request, Response
+
+
+def _redact_request(request: Request) -> Request:
+    """Return a copy of the request with its Authorization header masked."""
+    if request.headers is None:
+        return request
+    headers = {
+        name: "***" if name.lower() == "authorization" else value
+        for name, value in request.headers.items()
+    }
+    return replace(request, headers=headers)
 
 
 class HTTPError(Exception):
@@ -30,14 +46,14 @@ class HTTPError(Exception):
     Attributes:
     ----------
     request
-        request that led to the error
+        copy of the request that led to the error, with Authorization masked
     response
         response from the web server
     """
 
     def __init__(self, message: str, request: Request, response: Response) -> None:
         super().__init__(message)
-        self.request = request
+        self.request = _redact_request(request)
         self.response = response
 
 
@@ -62,13 +78,7 @@ class UnauthorisedError(ClientError):
     The request requires user authentication or,
     if the request included authorization credentials,
     authorization has been refused for those credentials.
-
-    The scopes associated with the call are attached to this class.
     """
-
-    scope: str
-    required_scope: str
-    optional_scope: str
 
 
 class ForbiddenError(ClientError):
@@ -108,12 +118,28 @@ class BadGatewayError(ServerError):
     """
 
 
-class ServiceUnavailableError(ClientError):
+class ServiceUnavailableError(ServerError):
     """503 - Service unavailable.
 
     The server is currently unable to handle the request due to a temporary
     condition which will be alleviated after some delay.
     You can choose to resend the request again.
+    """
+
+
+class GatewayTimeoutError(ServerError):
+    """504 - Gateway timeout.
+
+    The server was acting as a gateway or proxy and did not receive
+    a timely response from the upstream server.
+    """
+
+
+class UnexpectedResponseError(HTTPError):
+    """The response is not an error status, but can't be used either.
+
+    Raised for redirects, which are not followed by default, and for
+    successful responses whose body is not a JSON object.
     """
 
 
@@ -126,6 +152,7 @@ errors = {
     500: InternalServerError,
     502: BadGatewayError,
     503: ServiceUnavailableError,
+    504: GatewayTimeoutError,
 }
 
 

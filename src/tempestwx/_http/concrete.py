@@ -21,7 +21,7 @@ Warning:
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any
 
 from httpx2 import AsyncClient, Client
 from httpx2 import Response as HTTPXResponse
@@ -30,19 +30,20 @@ from .base import Request, Response, Transport
 
 
 def try_parse_json(response: HTTPXResponse) -> dict[str, Any] | None:
-    """Parse JSON content from httpx2 response, returning None on failure.
+    """Parse JSON content from httpx2 response, returning None if unusable.
 
     Args:
         response: The httpx2 Response object.
 
     Returns:
-        Parsed JSON as a dictionary, or None if response is not JSON or
-        parsing fails.
+        Parsed JSON as a dictionary, or None if the body is not valid JSON or
+        is not a JSON object.
     """
     try:
-        return cast(dict[str, Any], response.json())
+        content = response.json()
     except ValueError:
         return None
+    return content if isinstance(content, dict) else None
 
 
 def _request_kwargs(request: Request) -> dict[str, Any]:

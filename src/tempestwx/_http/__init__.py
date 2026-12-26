@@ -26,6 +26,7 @@ from .error import (
     BadRequestError,
     ClientError,
     ForbiddenError,
+    GatewayTimeoutError,
     HTTPError,
     InternalServerError,
     NotFoundError,
@@ -33,6 +34,7 @@ from .error import (
     ServiceUnavailableError,
     TooManyRequestsError,
     UnauthorisedError,
+    UnexpectedResponseError,
 )
 from .wrapper import TransportWrapper
 
@@ -52,6 +54,7 @@ __all__ = [
     "BadRequestError",
     "ClientError",
     "ForbiddenError",
+    "GatewayTimeoutError",
     "HTTPError",
     "InternalServerError",
     "NotFoundError",
@@ -59,6 +62,7 @@ __all__ = [
     "ServiceUnavailableError",
     "TooManyRequestsError",
     "UnauthorisedError",
+    "UnexpectedResponseError",
     # Wrappers
     "TransportWrapper",
 ]

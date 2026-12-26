@@ -64,6 +64,7 @@ from .api import (
     TempestStations,
     TempestStats,
 )
+from .base import _token_overrides
 
 
 class Tempest(
@@ -161,7 +162,9 @@ class Tempest(
 
     @contextmanager
     def token_as(self, token: str) -> Generator[Tempest]:
-        """Temporarily override the access token within a context.
+        """Temporarily override this client's access token within a context.
+
+        Other clients are not affected.
 
         Args:
             token: Temporary access token to use for API calls within this context.
@@ -175,8 +178,11 @@ class Tempest(
             ...     stations = client.get_stations()  # Uses temporary_token
             >>> # Back to original token
         """
-        cv_token = self._token_cv.set(token)
+        previous = _token_overrides.get().get(self._token_key)
+        self._set_token_override(token)
         try:
             yield self
         finally:
-            self._token_cv.reset(cv_token)
+            # Restore only this client's entry, in case contexts for several
+            # clients overlap without being nested.
+            self._set_token_override(previous)

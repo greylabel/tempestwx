@@ -2,9 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- `ServiceUnavailableError` (503) now subclasses `ServerError` instead of `ClientError`.
+- Add `GatewayTimeoutError` (504), a `ServerError`.
+- Raise `UnexpectedResponseError` for redirects and for successful responses without a JSON object body. These previously returned `None` or raised a `TypeError`.
+- Fix crashes on error responses with an unexpected body, and use the standard reason phrase when the API sends no message.
+- Fix `Tempest.token_as()` changing the token of every client instead of only the one it is called on.
+- Hide access tokens in the `repr()` of clients, tokens, and settings, and in the request attached to HTTP exceptions.
+- Remove the `scope` attributes from `UnauthorisedError`. They were never set.
+
 ## v0.0.7
 
 - Replace `httpx` with `httpx2`, the maintained continuation of httpx.
+- TLS certificates are now verified against the operating system's trust store instead of the `certifi` bundle. Minimal Linux containers may need the `ca-certificates` package.
 - `BadGatewayError` (502) now subclasses `ServerError` instead of `ClientError`.
 - Fix a leaked synchronous HTTP client when constructing `Tempest(asynchronous=True)`.
 - Update dependencies.

@@ -50,7 +50,7 @@ class Token(AccessToken):
 
     def __repr__(self) -> str:
         options = [
-            f"access_token={self.access_token!r}",
+            f"access_token={'***' if self.access_token else ''!r}",
         ]
         return type(self).__name__ + "(" + ", ".join(options) + ")"
 

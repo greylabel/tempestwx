@@ -98,7 +98,7 @@ class Settings(BaseModel):
     """
 
     api_uri: str = Field(default=_DEFAULT_API_URI)
-    token: str | None = None
+    token: str | None = Field(default=None, repr=False)
     units: UnitsDefault = Field(default_factory=UnitsDefault)
 
     model_config = {

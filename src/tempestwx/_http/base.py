@@ -50,7 +50,7 @@ class Response:
     """Wrapper for result of a HTTP request.
 
     Encapsulates the essential components of an HTTP response.
-    Content is pre-parsed as JSON (or None if not JSON or parsing failed).
+    Content is pre-parsed as JSON (or None if it is not a JSON object).
 
     Attributes:
         url: Final URL after any redirects.

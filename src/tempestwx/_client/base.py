@@ -21,9 +21,10 @@ Internal API:
 
 from __future__ import annotations
 
-from collections.abc import Coroutine
+from collections.abc import Coroutine, Mapping
 from contextvars import ContextVar
 from enum import Enum
+from types import MappingProxyType
 from typing import Any, TypeVar
 
 from tempestwx._http import Client, Request, Response, Transport
@@ -32,6 +33,12 @@ from tempestwx.settings_loader import load_settings
 
 # Type variable for generic enum validation (module-scoped)
 _E = TypeVar("_E", bound=Enum)
+
+# Tokens set by token_as(), keyed by each client's private key object. The mapping
+# is replaced, never mutated, because contexts copied for other tasks share it.
+_token_overrides: ContextVar[Mapping[object, str]] = ContextVar(
+    "_token_overrides", default=MappingProxyType({})
+)
 
 
 class TempestBase(Client):
@@ -50,10 +57,8 @@ class TempestBase(Client):
     Attributes:
         settings: Resolved settings including API URI, units, and token.
         _token: The current access token (may be None).
-        _token_cv: ContextVar for thread-safe token context management.
+        _token_key: Identifies this client's entry in the token overrides.
     """
-
-    _token_cv: ContextVar[str] = ContextVar("_token_cv")
 
     def __init__(
         self,
@@ -75,6 +80,8 @@ class TempestBase(Client):
                 from environment, .env file, and config.json via load_settings().
         """
         super().__init__(transport, asynchronous)
+        # A dedicated object rather than id(self), which can be reused.
+        self._token_key = object()
         base_settings = settings or load_settings()
         self.settings = (
             base_settings.with_overrides(token=token)
@@ -87,37 +94,43 @@ class TempestBase(Client):
     def token(self) -> str:
         """Get the current access token, respecting context overrides.
 
-        Returns the token from the current ContextVar context if set (via
+        Returns this client's token from the current context if set (via the
         token_as() context manager), otherwise returns the base token from
         settings.
 
         Returns:
             The active bearer token string.
         """
-        # ContextVar.get() requires non-None default, so use empty string as fallback
-        # and coalesce with self._token which may also be None
-        return self._token_cv.get(self._token or "")
+        return _token_overrides.get().get(self._token_key, self._token or "")
 
     @token.setter
     def token(self, value: str) -> None:
         """Set the access token, handling both base and context values.
 
-        If a context token is already set (via ContextVar), updates the context
-        token. Otherwise, updates the base token.
+        Inside this client's token_as() context, updates the context token.
+        Otherwise, updates the base token.
 
         Args:
             value: The new bearer token string.
         """
-        try:
-            self._token_cv.get()
-        except LookupError:
-            self._token = value
+        if self._token_key in _token_overrides.get():
+            self._set_token_override(value)
         else:
-            self._token_cv.set(value)
+            self._token = value
+
+    def _set_token_override(self, value: str | None) -> None:
+        """Set this client's token in the current context, or clear it if None."""
+        overrides = dict(_token_overrides.get())
+        if value is None:
+            overrides.pop(self._token_key, None)
+        else:
+            overrides[self._token_key] = value
+        _token_overrides.set(MappingProxyType(overrides))
 
     def __repr__(self) -> str:
+        masked_token = "***" if self.token else ""
         options = [
-            f"token={self.token!r}",
+            f"token={masked_token!r}",
             f"transport={self.transport!r}",
         ]
         return type(self).__name__ + "(" + ", ".join(options) + ")"
