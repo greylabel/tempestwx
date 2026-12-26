@@ -1,7 +1,5 @@
 """SKY Daily Observation (obs_sky_ext) array model."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

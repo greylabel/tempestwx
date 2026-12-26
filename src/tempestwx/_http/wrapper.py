@@ -10,8 +10,6 @@ Useful for:
 - Creating client classes that manage transport instances
 """
 
-from __future__ import annotations
-
 from collections.abc import Coroutine
 
 from .base import Transport

@@ -1,7 +1,5 @@
 """StatsDay entry model - structured representation of stats_day array."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

@@ -3,8 +3,6 @@
 Structured representation of the obs_air_ext (daily) array returned by the API.
 """
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

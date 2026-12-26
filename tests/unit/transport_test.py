@@ -1,7 +1,5 @@
 """Tests for the httpx2-backed transports, using httpx2's built-in MockTransport."""
 
-from __future__ import annotations
-
 import httpx2
 import pytest
 

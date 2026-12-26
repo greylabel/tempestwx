@@ -4,8 +4,6 @@ A summary of observation data collected from midnight to midnight in the
 station's local timezone.
 """
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

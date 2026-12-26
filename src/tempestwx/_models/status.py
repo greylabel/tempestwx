@@ -1,7 +1,5 @@
 """Status model."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict, field_validator
 
 from ._serializer import Model

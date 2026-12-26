@@ -9,8 +9,6 @@ Run this against the built wheel/sdist in a clean virtualenv to
 validate publishable artifacts.
 """
 
-from __future__ import annotations
-
 import os
 from importlib import metadata as importlib_metadata
 

@@ -1,7 +1,5 @@
 """AIR Observation (obs_air) array model."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

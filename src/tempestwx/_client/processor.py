@@ -7,8 +7,6 @@ This module provides small, composable helpers for shaping API response data:
     an instance of a provided `Model` subclass, returning `None` for `None`.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable, Mapping
 from typing import Any
 

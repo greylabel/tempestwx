@@ -1,7 +1,5 @@
 """StatsSet model."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict, Field
 
 from tempestwx._models.status import Status

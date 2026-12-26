@@ -19,8 +19,6 @@ Warning:
     or await transport.close() to prevent resource leaks.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from httpx2 import AsyncClient, Client

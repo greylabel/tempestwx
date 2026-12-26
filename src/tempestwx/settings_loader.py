@@ -12,8 +12,6 @@ This module exposes :func:`load_settings` which returns a cached
 Callers can derive variants via :meth:`tempestwx.settings.Settings.with_overrides`.
 """
 
-from __future__ import annotations
-
 import json
 import os
 from functools import lru_cache

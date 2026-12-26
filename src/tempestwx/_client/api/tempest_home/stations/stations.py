@@ -13,8 +13,6 @@ Classes:
     TempestStations: Client for retrieving station metadata and details.
 """
 
-from __future__ import annotations
-
 from tempestwx._client.base import TempestBase
 from tempestwx._client.decorators import make_request
 from tempestwx._client.processor import model_instance

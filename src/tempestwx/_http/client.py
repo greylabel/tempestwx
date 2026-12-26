@@ -13,8 +13,6 @@ handling both sync and async paths while applying post-processing functions
 to responses.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable, Coroutine
 from functools import wraps
 from typing import Concatenate, cast

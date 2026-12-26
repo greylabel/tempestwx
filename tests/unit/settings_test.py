@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 from pytest import MonkeyPatch
 
 from tempestwx._client.client import Tempest

@@ -4,8 +4,6 @@ Represents the Tempest API default units when no units are specified.
 Source: https://apidocs.tempestwx.com/reference/default-units-1
 """
 
-from __future__ import annotations
-
 from enum import Enum
 
 from pydantic import ConfigDict

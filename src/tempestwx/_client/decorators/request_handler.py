@@ -10,8 +10,6 @@ requests and apply post-processing functions (like model instantiation) to
 the response data.
 """
 
-from __future__ import annotations
-
 from collections.abc import Callable
 from typing import Any
 

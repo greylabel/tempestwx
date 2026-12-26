@@ -8,8 +8,6 @@ The goal is to keep :class:`Settings` immutable so that a single
 instance can be safely shared across threads and async contexts.
 """
 
-from __future__ import annotations
-
 from functools import cached_property
 
 from pydantic import BaseModel, Field

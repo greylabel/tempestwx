@@ -49,8 +49,6 @@ Example:
     ...     forecast = client.better_forecast(station_id=12345)
 """
 
-from __future__ import annotations
-
 from collections.abc import Generator
 from contextlib import contextmanager
 

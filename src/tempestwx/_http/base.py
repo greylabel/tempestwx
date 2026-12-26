@@ -10,8 +10,6 @@ These abstractions allow the SDK to remain independent of specific HTTP
 libraries while supporting both synchronous and asynchronous operation modes.
 """
 
-from __future__ import annotations
-
 from abc import ABC, abstractmethod
 from collections.abc import Coroutine
 from dataclasses import dataclass

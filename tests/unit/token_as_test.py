@@ -1,7 +1,5 @@
 """Tests for temporary token overrides."""
 
-from __future__ import annotations
-
 import asyncio
 
 import httpx2

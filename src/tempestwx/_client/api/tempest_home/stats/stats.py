@@ -15,8 +15,6 @@ Classes:
     TempestStats: Client for retrieving weather statistics and summaries.
 """
 
-from __future__ import annotations
-
 from tempestwx._client.base import TempestBase
 from tempestwx._client.decorators import make_request
 from tempestwx._client.processor import model_instance

@@ -1,7 +1,5 @@
 """DeviceMeta model with Environment enum."""
 
-from __future__ import annotations
-
 from pydantic import ConfigDict
 
 from ._serializer import Model

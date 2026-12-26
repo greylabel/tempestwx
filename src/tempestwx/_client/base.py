@@ -19,8 +19,6 @@ Internal API:
     with the public ``Tempest`` client class instead.
 """
 
-from __future__ import annotations
-
 from collections.abc import Coroutine, Mapping
 from contextvars import ContextVar
 from enum import Enum

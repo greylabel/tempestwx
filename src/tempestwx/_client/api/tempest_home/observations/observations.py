@@ -20,8 +20,6 @@ Classes:
     TempestObservations: Client for retrieving weather observation data.
 """
 
-from __future__ import annotations
-
 import re as _re
 
 from tempestwx._client.base import TempestBase
