@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.2.0
 
 This release has breaking changes. See [Upgrading from v0.1](README.md#upgrading-from-v01).
 
