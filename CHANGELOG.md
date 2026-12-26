@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 - Fix `forecast()` and `obs_station()` ignoring the unit and bucket settings from `config.json`, `TEMPEST_DEFAULT_UNIT_*` variables, and `UnitsOverrides`. **If you have configured units, returned values will now be in those units.** Before, they were always metric.
 - Fix `obs_station(units_precip="in")` returning millimeters.
 - Fix `obs_station(obs_fields=...)` having no effect.
+- Fix `obs_device()` ignoring `time_start` and `time_end` and always returning a whole day. Both must now be given together, and without `day_offset`.
+- Fix a `KeyError` when iterating over enums such as `DeviceType` and `UnitsPrecip`.
 - Raise `UnexpectedResponseError` when the API reports an error with HTTP 200, such as invalid forecast units.
 - Raise `ValueError` instead of `KeyError` for invalid units.
 - Add the `station` field to `BetterForecast`, so that `forecast()` no longer warns about an unknown attribute.

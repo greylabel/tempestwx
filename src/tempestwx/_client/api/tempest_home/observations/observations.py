@@ -145,7 +145,7 @@ class TempestObservations(TempestBase):
         self,
         device_id: int,
         *,
-        day_offset: int = 0,
+        day_offset: int | None = None,
         time_start: int | None = None,
         time_end: int | None = None,
     ) -> DeviceObservation:
@@ -156,12 +156,13 @@ class TempestObservations(TempestBase):
 
         Args:
             device_id: Unique device identifier. Must be positive.
-            day_offset: Day offset relative to today for which to retrieve observations.
-                API typically supports a small negative/positive window (e.g. 0 for
-                today, 1 for yesterday).
-            time_start: Unix epoch seconds (UTC) lower bound inside the chosen day (if
-                provided must be > 0). Must be <= ``time_end`` if both provided.
-            time_end: Unix epoch seconds (UTC) upper bound (if provided must be > 0).
+            day_offset: Number of days ago, as a whole UTC day (0 for today, 1 for
+                yesterday). Defaults to today if no time range is given. Can't be
+                combined with a time range.
+            time_start: Unix epoch seconds (UTC) for the beginning of the time range.
+                Must be > 0 and <= ``time_end``. Requires ``time_end``.
+            time_end: Unix epoch seconds (UTC) for the end of the time range. Requires
+                ``time_start``. Longer ranges return less frequent observations.
 
         Returns:
             Device observations.
@@ -178,6 +179,16 @@ class TempestObservations(TempestBase):
             raise ValueError("time_end must be a positive Unix epoch seconds value.")
         if time_start is not None and time_end is not None and time_start > time_end:
             raise ValueError("time_start cannot be greater than time_end.")
+        # Given only one bound, the API ignores it and returns the latest observation.
+        if (time_start is None) != (time_end is None):
+            raise ValueError("time_start and time_end must be provided together.")
+        if day_offset is not None and day_offset < 0:
+            raise ValueError("day_offset must not be negative.")
+        if time_start is None:
+            day_offset = day_offset or 0
+        elif day_offset is not None:
+            # The API ignores the time range if day_offset is also sent.
+            raise ValueError("day_offset cannot be combined with a time range.")
 
         return self._get(  # type: ignore[no-any-return]
             f"observations/device/{device_id}",

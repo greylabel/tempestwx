@@ -18,30 +18,7 @@ from pydantic_core import core_schema
 
 
 class StrEnumMeta(EnumMeta):
-    """Metaclass for StrEnum that provides case-insensitive get.
-
-    This does not change values.
-    """
-
-    def __new__(mcs, cls, bases, classdict, **kwds):  # type: ignore[no-untyped-def]
-        """Override `__new__` to make all keys lowercase.
-
-        Args:
-            mcs: The metaclass.
-            cls: The class name.
-            bases: Base classes.
-            classdict: Class dictionary.
-            **kwds: Additional keyword arguments.
-
-        Returns:
-            The enum class with lowercase member map keys.
-        """
-        enum_class = super().__new__(mcs, cls, bases, classdict, **kwds)
-        copied_member_map = dict(enum_class._member_map_)
-        enum_class._member_map_.clear()
-        for k, v in copied_member_map.items():
-            enum_class._member_map_[k.lower()] = v
-        return enum_class
+    """Metaclass for StrEnum that looks up members by name, ignoring case."""
 
     def __getitem__(cls, name: str):  # type: ignore[no-untyped-def]
         """Get enum member by name (case-insensitive).
@@ -51,8 +28,14 @@ class StrEnumMeta(EnumMeta):
 
         Returns:
             The enum member.
+
+        Raises:
+            KeyError: If no member has that name.
         """
-        return super().__getitem__(name.lower())
+        for member_name, member in cls._member_map_.items():
+            if member_name.lower() == name.lower():
+                return member
+        raise KeyError(name)
 
 
 class StrEnum(str, Enum, metaclass=StrEnumMeta):  # noqa: UP042
@@ -76,7 +59,7 @@ class StrEnum(str, Enum, metaclass=StrEnumMeta):  # noqa: UP042
         """
         if isinstance(value, str):
             key = value.lower()
-            for member in cls._member_map_.values():
+            for member in cls:
                 if key in (member.value.lower(), member.name.lower()):
                     return member
         return None

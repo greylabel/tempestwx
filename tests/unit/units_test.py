@@ -9,6 +9,7 @@ import pytest
 from tempestwx import Settings, Tempest, UnitsOverrides, load_settings
 from tempestwx._http import SyncTransport, UnexpectedResponseError
 from tempestwx._models import BetterForecast
+from tempestwx._models.device import DeviceType
 from tempestwx._models.units_default import Bucket, Icon, UnitsPrecip, UnitsTemp
 
 IMPERIAL = {
@@ -142,3 +143,33 @@ def test_enum_lookup_ignores_case_and_rejects_unknown_values() -> None:
     assert Icon("CLEAR-DAY") is Icon.clear_day
     with pytest.raises(ValueError, match="not a valid"):
         Icon("lava")
+
+
+def test_enum_iteration_and_name_lookup() -> None:
+    assert [member.value for member in DeviceType] == ["HB", "AR", "SK", "ST"]
+    assert DeviceType["st"] is DeviceType.ST
+    with pytest.raises(KeyError):
+        DeviceType["nope"]
+
+
+def test_obs_device_defaults_to_today() -> None:
+    assert _query("obs_device") == {"day_offset": "0"}
+
+
+def test_obs_device_time_range_is_sent_without_day_offset() -> None:
+    query = _query("obs_device", time_start=1, time_end=2)
+    assert query == {"time_start": "1", "time_end": "2"}
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"time_start": 1},
+        {"time_end": 1},
+        {"day_offset": 0, "time_start": 1, "time_end": 2},
+        {"day_offset": -1},
+    ],
+)
+def test_obs_device_rejects_arguments_the_api_ignores(kwargs: dict[str, int]) -> None:
+    with pytest.raises(ValueError, match=r"time_start|day_offset"):
+        _query("obs_device", **kwargs)
