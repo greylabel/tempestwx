@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.1.0
+
+- Require Python 3.14 or later. v0.0.8 is the last version that supports Python 3.11, 3.12, and 3.13.
+- Test on Python 3.14 and 3.15.
+
 ## v0.0.8
 
 - `ServiceUnavailableError` (503) now subclasses `ServerError` instead of `ClientError`.
