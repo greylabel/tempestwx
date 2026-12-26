@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+This release has breaking changes. See [Upgrading from v0.1](README.md#upgrading-from-v01).
+
+- Add `AsyncTempest`, which replaces `Tempest(asynchronous=True)`. `Tempest` is now sync only, so type checkers know the exact result of every method.
+- Add named fields for observations, with `rows()`, and for statistics, with `days()`, `weeks()`, `months()`, `years()`, and `all_time()`.
+- Add `obs_device_csv()`.
+- Add the public modules `tempestwx.errors` and `tempestwx.models`.
+- Add `http_client`, to use your own httpx2 client. It replaces the `transport` argument and the transport classes.
+- Add a `timeout` setting, also available as `TEMPEST_TIMEOUT`.
+- Add `get()`, for endpoints the SDK doesn't support yet. It replaces `send()`.
+- Raise `NetworkError` or `RequestTimeoutError` if a request fails, instead of httpx2 exceptions. All errors now derive from `TempestError`.
+- Raise `UnexpectedResponseError` instead of a Pydantic `ValidationError` if a response doesn't have the expected format.
+- Raise `ValueError` if `obs_station()` gets `end_time` without `start_time`. The API ignores it.
+- Fix swapped `highest_temperature` and `lowest_temperature` in `TempestDailyObservation`, and replace its `timestamp` with `date`, which is what the API sends.
+- Fix the fields of `StatsDay` being off by one for the arrays the API sends. It is now called `StatsValues`.
+- Fix `TEMPEST_CONFIG_PATH` being ignored when set after the SDK is imported.
+- Accept `default_unit_precip`, `default_unit_brightness`, `default_unit_solar_radiation`, and `default_unit_bucket_step_minutes` in `config.json`. Before, only the spelling `default_units_...` worked for these. It still does.
+- Send a `tempestwx` User-Agent.
+- Remove the unused `pydantic-settings` dependency.
+
 ## v0.1.1
 
 - Fix `forecast()` and `obs_station()` ignoring the unit and bucket settings from `config.json`, `TEMPEST_DEFAULT_UNIT_*` variables, and `UnitsOverrides`. **If you have configured units, returned values will now be in those units.** Before, they were always metric.

@@ -65,6 +65,14 @@ def test_config_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     assert settings.units.units_wind == "kts"
 
 
+@pytest.mark.parametrize("prefix", ["default_unit", "default_units"])
+def test_config_file_unit_keys(tmp_path: Path, prefix: str) -> None:
+    config = {f"{prefix}_precip": "in", f"{prefix}_bucket_step_minutes": 5}
+    _write_config(tmp_path / "config.json", config)
+    units = load_settings().units
+    assert (units.units_precip, units.bucket) == ("in", Bucket.FIVE)
+
+
 def test_reload_finds_a_config_path_set_after_import(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

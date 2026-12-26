@@ -1,193 +1,205 @@
 # Tempest
 
-Python SDK for the [Tempest API](https://apidocs.tempestwx.com/reference).
+Python SDK for the [Tempest Home API](https://apidocs.tempestwx.com), with sync and async clients and typed results.
 
 ## Installation
 
 Requires Python 3.14+.
 
-- From PyPI:
-
 ```bash
-  pip install tempestwx
+pip install tempestwx
 ```
 
 ## Usage
 
-Ensure `TEMPEST_ACCESS_TOKEN` is set (via environment or `.env`).
+Create a personal access token in the [Tempest web app](https://tempestwx.com) under Settings > Data Authorizations, and set it as `TEMPEST_ACCESS_TOKEN` in the environment or in a `.env` file.
 
 ```python
 from tempestwx import Tempest
 
-# Recommended: Use context manager for automatic resource cleanup
-with Tempest() as twx:
-    stations = twx.stations()
-    print(stations)
+with Tempest() as client:
+    for station in client.stations().stations or []:
+        print(station.station_id, station.name)
 
-# Alternative: Manual resource management
-twx = Tempest()
-try:
-    stations = twx.stations()
-    print(stations)
-finally:
-    twx.close()
+    forecast = client.forecast(station_id=12345, units_temp="f")
+    if forecast.current_conditions:
+        print(forecast.current_conditions.air_temperature)
 ```
 
-The client returns Pydantic models. Use `.model_dump()` to convert to `dict` when needed.
+Without a `with` block, call `client.close()` when you are done.
 
-### Configuration & Settings
+### Async
 
-The client uses a deterministic cascade to resolve configuration:
-
-1. Library defaults (built‑in constants)
-2. `config.json` (first existing among: `$TEMPEST_CONFIG_PATH`, `./config.json`)
-3. `.env` file (loaded automatically once, without overriding already exported environment vars)
-4. Live environment variables (take precedence over `.env` values)
-5. Explicit parameters passed to `Tempest(...)` (highest precedence)
-
-Resolved values are materialized into an immutable `Settings` instance:
-
-```python
-from tempestwx.settings_loader import load_settings
-
-settings = load_settings()
-print(settings.api_uri, settings.token)
-```
-
-You can explicitly override when constructing the client:
-
-```python
-from tempestwx import Tempest
-
-with Tempest(token="OVERRIDE_TOKEN") as twx:
-    stations = twx.stations()
-```
-
-Or derive a modified settings object:
-
-```python
-from tempestwx.settings_loader import load_settings
-
-base = load_settings()
-custom = base.with_overrides(api_uri="https://example.test/api/")
-
-with Tempest(settings=custom) as twx:
-    stations = twx.stations()
-```
-
-### Environment Variables
-
-Supported variables:
-
-- `TEMPEST_ACCESS_TOKEN` – API auth token
-- `TEMPEST_API_URI` – Base API URI (defaults to `https://swd.weatherflow.com/swd/rest/`)
-- `TEMPEST_CONFIG_PATH` – Optional path to a JSON config file (fallbacks to `./config.json`)
-- Unit overrides (optional):
-  - `TEMPEST_DEFAULT_UNIT_TEMPERATURE`
-  - `TEMPEST_DEFAULT_UNIT_PRESSURE`
-  - `TEMPEST_DEFAULT_UNIT_WIND`
-  - `TEMPEST_DEFAULT_UNIT_DISTANCE`
-  - `TEMPEST_DEFAULT_UNIT_PRECIP`
-  - `TEMPEST_DEFAULT_UNIT_BRIGHTNESS`
-  - `TEMPEST_DEFAULT_UNIT_SOLAR_RADIATION`
-  - `TEMPEST_DEFAULT_UNIT_BUCKET_STEP_MINUTES`
-
-### .env Support
-
-If a `.env` file exists in the working directory, it is loaded automatically (without overriding already exported variables) the first time `load_settings()` runs.
-
-Example `.env`:
-
-```dotenv
-TEMPEST_ACCESS_TOKEN=your-token-here
-```
-
-### config.json example
-
-If present, values provide defaults that can be overridden by environment variables:
-
-```json
-{
-  "api_uri": "https://swd.weatherflow.com/swd/rest/",
-  "default_unit_temperature": "c",
-  "default_unit_pressure": "mb",
-  "default_unit_wind": "mps",
-  "default_unit_distance": "km",
-  "default_units_precip": "mm",
-  "default_units_brightness": "lux",
-  "default_units_solar_radiation": "w/m2",
-  "default_units_bucket_step_minutes": 1
-}
-```
-
-Note: tokens are not read from `config.json`. Use environment variables or `.env` for `TEMPEST_ACCESS_TOKEN`.
-
-### Reloading Settings
-
-Caching avoids repeated disk & env parsing. To pick up changes at runtime:
-
-```python
-from tempestwx.settings_loader import reload_settings
-
-reload_settings()  # clears cache and re-evaluates cascade
-```
-
-### Units Overrides
-
-You can supply partial unit overrides via `UnitsOverrides` (only fields you specify are changed):
-
-```python
-from tempestwx import Tempest
-from tempestwx.settings import UnitsOverrides
-from tempestwx.settings_loader import load_settings
-
-base = load_settings()
-custom = base.with_overrides(units_overrides=UnitsOverrides(temp="f", wind="mph"))
-
-with Tempest(settings=custom) as twx:
-    forecast = twx.better_forecast(station_id=12345)
-```
-
-### Token Context Override
-
-Temporarily swap tokens within a context:
-
-```python
-from tempestwx import Tempest
-
-with Tempest() as twx:
-    # Use default token
-    stations = twx.stations()
-
-    # Temporarily use different token
-    with twx.token_as("temporary-token"):
-        other_stations = twx.stations()
-
-    # Back to default token
-    more_stations = twx.stations()
-```
-
-### Async Usage
-
-All endpoints support async when the client is created with `asynchronous=True`:
+`AsyncTempest` has the same methods, but each has to be awaited:
 
 ```python
 import asyncio
-from tempestwx import Tempest
+
+from tempestwx import AsyncTempest
 
 
-async def main():
-    # Use async context manager for proper cleanup
-    async with Tempest(asynchronous=True) as twx:
-        stations = await twx.stations()
-        print(stations)
+async def main() -> None:
+    async with AsyncTempest() as client:
+        stations, forecast = await asyncio.gather(
+            client.stations(),
+            client.forecast(station_id=12345),
+        )
+        print(stations, forecast)
 
 
 asyncio.run(main())
 ```
 
+Without an `async with` block, call `await client.aclose()` when you are done.
+
+### Methods
+
+| Method | Returns | Units |
+| --- | --- | --- |
+| `stations()` | All stations on the account, with their devices | |
+| `station(station_id)` | One station, with its devices | |
+| `forecast(station_id)` | Current conditions, and daily and hourly forecasts | Configurable |
+| `obs_station(station_id)` | Latest observation, or a time range with `start_time` and `end_time` | Configurable |
+| `obs_station_latest(station_id)` | Latest observation, with derived and daily values | Metric |
+| `obs_device(device_id)` | Observations of today, of another day with `day_offset`, or for a time range with `time_start` and `time_end` | Metric |
+| `obs_device_csv(device_id)` | Same as `obs_device()`, as CSV text | Metric |
+| `obs_device_latest(device_id)` | Latest observation, with a summary | Metric |
+| `stats(station_id)` | Statistics for all days, weeks, months, and years | Metric |
+| `get(path, params)` | JSON from an endpoint that the SDK doesn't support yet | |
+
+Times are in epoch seconds (UTC). The `bucket` argument of `obs_station()` sets the minutes per observation, which also limits the time range: 1 minute (1 day), 5 minutes (5 days), 30 minutes (30 days), or 180 minutes (180 days).
+
+### Results
+
+Results are Pydantic models, available in `tempestwx.models`. Use `.model_dump()` to convert one to a `dict`. Every field can be `None`, because the API leaves out values that don't apply.
+
+The API sends observations and statistics as arrays of numbers. Get them with named fields from `rows()`, or for statistics from `days()`, `weeks()`, `months()`, `years()`, and `all_time()`:
+
+```python
+from tempestwx import Tempest
+
+with Tempest() as client:
+    for observation in client.obs_station(station_id=12345).rows():
+        print(observation.timestamp, observation.air_temp, observation.wind_avg)
+
+    stats = client.stats(station_id=12345)
+    for day in stats.days():
+        print(day.date, day.temperature_high, day.temperature_low)
+
+    # The days on which the all-time records were set
+    if records := stats.all_time_dates():
+        print(records.temperature_high, records.wind_gust)
+```
+
+### Errors
+
+Failed calls raise an exception derived from `tempestwx.errors.TempestError`. Invalid arguments raise `ValueError` before anything is sent.
+
+```python
+from tempestwx import Tempest, errors
+
+with Tempest() as client:
+    try:
+        forecast = client.forecast(station_id=12345)
+    except errors.UnauthorisedError:
+        print("The token is invalid, or can't access this station")
+    except errors.HTTPError as exc:
+        print("The API returned an error:", exc.response.status_code, exc)
+    except errors.NetworkError as exc:
+        print("Could not reach the API:", exc)
+```
+
+`RequestTimeoutError` is a `NetworkError`. `UnexpectedResponseError` is an `HTTPError`, for responses that the SDK can't use although their HTTP status isn't an error.
+
+### Switching tokens
+
+Use another token for some calls. This only affects this client, and the current thread or async task.
+
+```python
+from tempestwx import Tempest
+
+with Tempest(token="first-token") as client:
+    stations = client.stations()
+    with client.token_as("second-token"):
+        other_stations = client.stations()
+```
+
+### Custom HTTP client
+
+Pass your own [httpx2](https://pypi.org/project/httpx2/) client for full control over connections, such as proxies, retries, or HTTP/2. The SDK then doesn't close it, and doesn't apply its `timeout` setting.
+
+For example, to use HTTP/2, install `httpx2[http2]`, and pass an `httpx2.Client` to `Tempest` or an `httpx2.AsyncClient` to `AsyncTempest`:
+
+```python
+import httpx2
+
+from tempestwx import Tempest
+
+with httpx2.Client(http2=True, timeout=10) as http, Tempest(http_client=http) as client:
+    stations = client.stations()
+```
+
+HTTP/2 mainly helps if you make many calls at the same time.
+
+## Configuration
+
+Settings come from these sources. Later ones take precedence:
+
+1. Defaults
+2. The JSON file at `TEMPEST_CONFIG_PATH`, or else `config.json` in the working directory
+3. `.env` in the working directory
+4. Environment variables
+5. Arguments of `Tempest` and `AsyncTempest`
+
+| Environment variable | `config.json` | Default |
+| --- | --- | --- |
+| `TEMPEST_ACCESS_TOKEN` | Not supported | |
+| `TEMPEST_API_URI` | `api_uri` | `https://swd.weatherflow.com/swd/rest/` |
+| `TEMPEST_TIMEOUT` | `timeout` | `5` (seconds) |
+| `TEMPEST_DEFAULT_UNIT_TEMPERATURE` | `default_unit_temperature` | `c` |
+| `TEMPEST_DEFAULT_UNIT_WIND` | `default_unit_wind` | `mps` |
+| `TEMPEST_DEFAULT_UNIT_PRESSURE` | `default_unit_pressure` | `mb` |
+| `TEMPEST_DEFAULT_UNIT_PRECIP` | `default_unit_precip` | `mm` |
+| `TEMPEST_DEFAULT_UNIT_DISTANCE` | `default_unit_distance` | `km` |
+| `TEMPEST_DEFAULT_UNIT_BUCKET_STEP_MINUTES` | `default_unit_bucket_step_minutes` | `1` |
+
+The unit settings apply to `forecast()` and `obs_station()`, unless you pass units to the method. See [config.example.json](https://github.com/greylabel/tempestwx/blob/main/config.example.json) for an example file.
+
+To change settings in code, derive them from the loaded ones:
+
+```python
+from tempestwx import Tempest, UnitsOverrides, load_settings
+from tempestwx.models import UnitsTemp, UnitsWind
+
+units = UnitsOverrides(temp=UnitsTemp.f, wind=UnitsWind.mph)
+settings = load_settings().with_overrides(timeout=10, units_overrides=units)
+
+with Tempest(settings=settings) as client:
+    forecast = client.forecast(station_id=12345)
+```
+
+Settings are loaded once. Call `reload_settings()` to pick up later changes.
+
+## Upgrading from v0.1
+
+- Replace `Tempest(asynchronous=True)` with `AsyncTempest()`.
+- Replace `transport=SyncTransport(client=...)` with `http_client=...`.
+- Import exceptions from `tempestwx.errors`, and models from `tempestwx.models`.
+- Catch `errors.NetworkError` instead of `httpx2.RequestError`, and `errors.RequestTimeoutError` instead of `httpx2.TimeoutException`.
+- Replace `client.send(...)` with `client.get(path, params)`.
+- If you use `TempestDailyObservation`, `highest_temperature` and `lowest_temperature` are no longer swapped, and `timestamp` is now `date`.
+- `StatsDay` is now `StatsValues`, and starts with `date`. Get it from `stats.days()`.
+
+## Development
+
+```bash
+uv sync
+uv run just check       # all checks that need no network
+uv run just check-live  # tests against the live API, using your access token
+```
+
 ## Roadmap
 
-- OAuth Authorization Code (with PKCE) grant types
-- Additional Tempest APIs, e.g. TempestOne
-- Standalone documentation with MkDocs
+- OAuth sign-in, planned for a 1.x release
+- WebSocket feed, local UDP broadcasts, and the TempestOne API, possibly in 2.x
+- Standalone documentation

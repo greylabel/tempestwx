@@ -11,11 +11,11 @@ description = "Tempest SDK for Python"
 authors = [{ name = "Grant Gaudet", email = "grant@greylabel.net" }]
 requires-python = ">=3.14"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 keywords = ["tempest", "weather", "api"]
 dependencies = [
     "httpx2>=2.18.2",
-    "pydantic-settings>=2.16.4",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
 ]
@@ -23,7 +23,6 @@ dependencies = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.14",

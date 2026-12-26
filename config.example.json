@@ -1,11 +1,12 @@
 {
     "api_uri": "https://swd.weatherflow.com/swd/rest/",
+    "timeout": 5,
     "default_unit_temperature": "c",
     "default_unit_pressure": "mb",
     "default_unit_wind": "mps",
     "default_unit_distance": "km",
-    "default_units_precip": "mm",
-    "default_units_brightness": "lux",
-    "default_units_solar_radiation": "w/m2",
-    "default_units_bucket_step_minutes": 1
+    "default_unit_precip": "mm",
+    "default_unit_brightness": "lux",
+    "default_unit_solar_radiation": "w/m2",
+    "default_unit_bucket_step_minutes": 1
 }

@@ -23,28 +23,17 @@ from dotenv import load_dotenv as _load_dotenv
 from ._models.units_default import Bucket, UnitsDefault
 from .settings import Settings, UnitsOverrides
 
-_JSON_KEY_MAP = {
-    "api_uri": "api_uri",
-    # Units
-    "default_unit_temperature": "units_temp",
-    "default_unit_pressure": "units_pressure",
-    "default_unit_wind": "units_wind",
-    "default_unit_distance": "units_distance",
-    "default_units_precip": "units_precip",
-    "default_units_brightness": "units_brightness",
-    "default_units_solar_radiation": "units_solar_radiation",
-    "default_units_bucket_step_minutes": "bucket",
-}
-
-_ENV_UNIT_MAP = {
-    "TEMPEST_DEFAULT_UNIT_TEMPERATURE": "units_temp",
-    "TEMPEST_DEFAULT_UNIT_PRESSURE": "units_pressure",
-    "TEMPEST_DEFAULT_UNIT_WIND": "units_wind",
-    "TEMPEST_DEFAULT_UNIT_DISTANCE": "units_distance",
-    "TEMPEST_DEFAULT_UNIT_PRECIP": "units_precip",
-    "TEMPEST_DEFAULT_UNIT_BRIGHTNESS": "units_brightness",
-    "TEMPEST_DEFAULT_UNIT_SOLAR_RADIATION": "units_solar_radiation",
-    "TEMPEST_DEFAULT_UNIT_BUCKET_STEP_MINUTES": "bucket",
+# Names after "default_unit_" in config.json and "TEMPEST_DEFAULT_UNIT_" in the
+# environment, and the fields they set.
+_UNIT_NAMES = {
+    "temperature": "units_temp",
+    "pressure": "units_pressure",
+    "wind": "units_wind",
+    "distance": "units_distance",
+    "precip": "units_precip",
+    "brightness": "units_brightness",
+    "solar_radiation": "units_solar_radiation",
+    "bucket_step_minutes": "bucket",
 }
 
 
@@ -105,17 +94,15 @@ def _build_units(default: UnitsDefault, json_cfg: dict[str, Any]) -> UnitsDefaul
     """
     # Start with defaults and overlay JSON + env
     updates: dict[str, Any] = {}
-    # JSON first
-    for json_key, attr in _JSON_KEY_MAP.items():
-        if (
-            json_key.startswith(("default_unit", "default_units"))
-        ) and json_key in json_cfg:
-            updates[attr] = json_cfg[json_key]
-    # Env overrides
-    for env_key, attr in _ENV_UNIT_MAP.items():
-        val = os.environ.get(env_key)
-        if val is not None:
-            updates[attr] = val
+    for name, attr in _UNIT_NAMES.items():
+        candidates = (
+            os.environ.get(f"TEMPEST_DEFAULT_UNIT_{name.upper()}"),
+            json_cfg.get(f"default_unit_{name}"),
+            json_cfg.get(f"default_units_{name}"),  # Used before v0.2.0
+        )
+        value = next((value for value in candidates if value is not None), None)
+        if value is not None:
+            updates[attr] = value
     if not updates:
         return default
     # Normalize bucket to Bucket enum, else leave textual enums as-is
