@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.0.8
 
 - `ServiceUnavailableError` (503) now subclasses `ServerError` instead of `ClientError`.
 - Add `GatewayTimeoutError` (504), a `ServerError`.
