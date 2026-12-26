@@ -166,22 +166,22 @@ class BaseClient:
         self,
         station_id: int,
         *,
-        start_time: int | None,
-        end_time: int | None,
+        time_start: int | None,
+        time_end: int | None,
         bucket: Bucket | int | None,
         obs_fields: str,
         units: Mapping[str, str | None],
     ) -> Call[StationObservation]:
         _require_positive("station_id", station_id)
-        _validate_time_range("start_time", start_time, "end_time", end_time)
-        if start_time is None and end_time is not None:
+        _validate_time_range(time_start, time_end)
+        if time_start is None and time_end is not None:
             # The API would ignore it and return the latest observation.
-            raise ValueError("end_time requires start_time.")
+            raise ValueError("time_end requires time_start.")
         if bucket is None:
             bucket = self.settings.units.bucket
         params = {
-            "time_start": start_time,
-            "time_end": end_time,
+            "time_start": time_start,
+            "time_end": time_end,
             "bucket": _to_enum("bucket", bucket, Bucket).value,
             "ob_fields": _normalize_fields(obs_fields),  # 'obs_fields' is ignored
             **self._unit_params(units),
@@ -255,14 +255,12 @@ def _require_positive(name: str, value: int) -> None:
         raise ValueError(f"{name} must be a positive integer.")
 
 
-def _validate_time_range(
-    start_name: str, start: int | None, end_name: str, end: int | None
-) -> None:
-    for name, value in ((start_name, start), (end_name, end)):
+def _validate_time_range(time_start: int | None, time_end: int | None) -> None:
+    for name, value in (("time_start", time_start), ("time_end", time_end)):
         if value is not None and value <= 0:
             raise ValueError(f"{name} must be a positive Unix epoch seconds value.")
-    if start is not None and end is not None and start > end:
-        raise ValueError(f"{start_name} cannot be greater than {end_name}.")
+    if time_start is not None and time_end is not None and time_start > time_end:
+        raise ValueError("time_start cannot be greater than time_end.")
 
 
 def _device_params(
@@ -273,7 +271,7 @@ def _device_params(
 ) -> dict[str, int | None]:
     """Validate device observation arguments, defaulting to today."""
     _require_positive("device_id", device_id)
-    _validate_time_range("time_start", time_start, "time_end", time_end)
+    _validate_time_range(time_start, time_end)
     # Given only one bound, the API ignores it and returns the latest observation.
     if (time_start is None) != (time_end is None):
         raise ValueError("time_start and time_end must be provided together.")

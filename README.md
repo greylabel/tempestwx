@@ -59,7 +59,7 @@ Without an `async with` block, call `await client.aclose()` when you are done.
 | `stations()` | All stations on the account, with their devices | |
 | `station(station_id)` | One station, with its devices | |
 | `forecast(station_id)` | Current conditions, and daily and hourly forecasts | Configurable |
-| `obs_station(station_id)` | Latest observation, or a time range with `start_time` and `end_time` | Configurable |
+| `obs_station(station_id)` | Latest observation, or a time range with `time_start` and optionally `time_end` | Configurable |
 | `obs_station_latest(station_id)` | Latest observation, with derived and daily values | Metric |
 | `obs_device(device_id)` | Observations of today, of another day with `day_offset`, or for a time range with `time_start` and `time_end` | Metric |
 | `obs_device_csv(device_id)` | Same as `obs_device()`, as CSV text | Metric |
@@ -184,6 +184,7 @@ Settings are loaded once. Call `reload_settings()` to pick up later changes.
 
 - Replace `Tempest(asynchronous=True)` with `AsyncTempest()`.
 - Replace `transport=SyncTransport(client=...)` with `http_client=...`.
+- Rename `start_time` and `end_time` to `time_start` and `time_end` in calls to `obs_station()`.
 - Import exceptions from `tempestwx.errors`, and models from `tempestwx.models`.
 - Catch `errors.NetworkError` instead of `httpx2.RequestError`, and `errors.RequestTimeoutError` instead of `httpx2.TimeoutException`.
 - Replace `client.send(...)` with `client.get(path, params)`.

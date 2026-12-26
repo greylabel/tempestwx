@@ -15,7 +15,8 @@ This release has breaking changes. See [Upgrading from v0.1](README.md#upgrading
 - Add `get()`, for endpoints the SDK doesn't support yet. It replaces `send()`.
 - Raise `NetworkError` or `RequestTimeoutError` if a request fails, instead of httpx2 exceptions. All errors now derive from `TempestError`.
 - Raise `UnexpectedResponseError` instead of a Pydantic `ValidationError` if a response doesn't have the expected format.
-- Raise `ValueError` if `obs_station()` gets `end_time` without `start_time`. The API ignores it.
+- Rename the `start_time` and `end_time` arguments of `obs_station()` to `time_start` and `time_end`, as in `obs_device()`.
+- Raise `ValueError` if `obs_station()` gets `time_end` without `time_start`. The API ignores it.
 - Fix swapped `highest_temperature` and `lowest_temperature` in `TempestDailyObservation`, and replace its `timestamp` with `date`, which is what the API sends.
 - Fix the fields of `StatsDay` being off by one for the arrays the API sends. It is now called `StatsValues`.
 - Fix `TEMPEST_CONFIG_PATH` being ignored when set after the SDK is imported.

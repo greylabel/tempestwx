@@ -120,8 +120,8 @@ class AsyncTempest(BaseClient):
         self,
         station_id: int,
         *,
-        start_time: int | None = None,
-        end_time: int | None = None,
+        time_start: int | None = None,
+        time_end: int | None = None,
         bucket: Bucket | int | None = None,
         obs_fields: str = "",
         units_temp: UnitsTemp | str | None = None,
@@ -140,8 +140,8 @@ class AsyncTempest(BaseClient):
         }
         call = self._obs_station(
             station_id,
-            start_time=start_time,
-            end_time=end_time,
+            time_start=time_start,
+            time_end=time_end,
             bucket=bucket,
             obs_fields=obs_fields,
             units=units,

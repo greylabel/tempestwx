@@ -85,12 +85,12 @@ def test_station_buckets(
 ) -> None:
     start = NOW - days * DAY
     observation = client.obs_station(
-        station_id, start_time=start, end_time=NOW, bucket=bucket
+        station_id, time_start=start, time_end=NOW, bucket=bucket
     )
     assert len(observation.rows()) > 1
     with pytest.raises(errors.BadRequestError, match="cannot exceed"):
         client.obs_station(
-            station_id, start_time=start - 2 * DAY, end_time=NOW, bucket=bucket
+            station_id, time_start=start - 2 * DAY, time_end=NOW, bucket=bucket
         )
 
 

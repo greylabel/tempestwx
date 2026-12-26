@@ -138,8 +138,8 @@ class Tempest(BaseClient):
         self,
         station_id: int,
         *,
-        start_time: int | None = None,
-        end_time: int | None = None,
+        time_start: int | None = None,
+        time_end: int | None = None,
         bucket: Bucket | int | None = None,
         obs_fields: str = "",
         units_temp: UnitsTemp | str | None = None,
@@ -155,9 +155,9 @@ class Tempest(BaseClient):
 
         Args:
             station_id: ID of the station.
-            start_time: Start of the range, in epoch seconds (UTC).
-            end_time: End of the range, in epoch seconds (UTC). Defaults to now.
-                Requires ``start_time``.
+            time_start: Start of the range, in epoch seconds (UTC).
+            time_end: End of the range, in epoch seconds (UTC). Defaults to now.
+                Requires ``time_start``.
             bucket: Minutes per observation: 1, 5, 30 or 180. The API limits the
                 range to 1, 5, 30 or 180 days respectively.
             obs_fields: Comma-separated fields to return, such as
@@ -182,8 +182,8 @@ class Tempest(BaseClient):
         }
         call = self._obs_station(
             station_id,
-            start_time=start_time,
-            end_time=end_time,
+            time_start=time_start,
+            time_end=time_end,
             bucket=bucket,
             obs_fields=obs_fields,
             units=units,

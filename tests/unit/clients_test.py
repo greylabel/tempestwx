@@ -79,7 +79,7 @@ def test_forecast(api: FakeApi) -> None:
 
 def test_obs_station(api: FakeApi) -> None:
     api.reply = httpx2.Response(200, json={"ob_fields": ["timestamp"], "obs": [[5]]})
-    observation = api.call("obs_station", 7, start_time=1, end_time=2, bucket=30)
+    observation = api.call("obs_station", 7, time_start=1, time_end=2, bucket=30)
     assert observation.rows()[0].timestamp == 5
     assert api.requests[-1].url.path == "/swd/rest/observations/stn/7"
     assert api.params.items() >= {**RANGE_SENT, "bucket": "30"}.items()
@@ -124,9 +124,9 @@ def test_get_never_sends_the_token_to_another_host(api: FakeApi) -> None:
                 "obs_station_latest",
             )
         ],
-        ("obs_station", {"station_id": 1, "start_time": 0}),
-        ("obs_station", {"station_id": 1, "start_time": 2, "end_time": 1}),
-        ("obs_station", {"station_id": 1, "end_time": 1}),
+        ("obs_station", {"station_id": 1, "time_start": 0}),
+        ("obs_station", {"station_id": 1, "time_start": 2, "time_end": 1}),
+        ("obs_station", {"station_id": 1, "time_end": 1}),
         ("obs_device_latest", {"device_id": 0}),
         *[
             (method, kwargs)
