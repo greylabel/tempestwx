@@ -134,7 +134,7 @@ def _build_units(default: UnitsDefault, json_cfg: dict[str, Any]) -> UnitsDefaul
             # Convert to int first, then to Bucket enum
             bucket_int = int(bucket_val)
             updates["bucket"] = Bucket(bucket_int)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             # If conversion fails, remove the bucket update
             updates.pop("bucket", None)
     return default.model_copy(update=updates)

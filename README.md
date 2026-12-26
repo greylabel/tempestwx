@@ -4,7 +4,7 @@ Python SDK for the [Tempest API](https://apidocs.tempestwx.com/reference).
 
 ## Installation
 
-Requires Python 3.11+.
+Requires Python 3.14+.
 
 - From PyPI:
 
@@ -49,6 +49,7 @@ Resolved values are materialized into an immutable `Settings` instance:
 
 ```python
 from tempestwx.settings_loader import load_settings
+
 settings = load_settings()
 print(settings.api_uri, settings.token)
 ```
@@ -127,6 +128,7 @@ Caching avoids repeated disk & env parsing. To pick up changes at runtime:
 
 ```python
 from tempestwx.settings_loader import reload_settings
+
 reload_settings()  # clears cache and re-evaluates cascade
 ```
 
@@ -173,11 +175,13 @@ All endpoints support async when the client is created with `asynchronous=True`:
 import asyncio
 from tempestwx import Tempest
 
+
 async def main():
     # Use async context manager for proper cleanup
     async with Tempest(asynchronous=True) as twx:
         stations = await twx.stations()
         print(stations)
+
 
 asyncio.run(main())
 ```

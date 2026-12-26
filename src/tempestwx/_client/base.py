@@ -25,14 +25,11 @@ from collections.abc import Coroutine, Mapping
 from contextvars import ContextVar
 from enum import Enum
 from types import MappingProxyType
-from typing import Any, TypeVar
+from typing import Any
 
 from tempestwx._http import Client, Request, Response, Transport
 from tempestwx.settings import Settings
 from tempestwx.settings_loader import load_settings
-
-# Type variable for generic enum validation (module-scoped)
-_E = TypeVar("_E", bound=Enum)
 
 # Tokens set by token_as(), keyed by each client's private key object. The mapping
 # is replaced, never mutated, because contexts copied for other tasks share it.
@@ -154,11 +151,11 @@ class TempestBase(Client):
         }
 
     @staticmethod
-    def _validate_enum_param(
+    def _validate_enum_param[E: Enum](
         param_name: str,
-        value: _E | str | int,
-        enum_class: type[_E],
-    ) -> _E:
+        value: E | str | int,
+        enum_class: type[E],
+    ) -> E:
         """Validate and convert a parameter to its enum type.
 
         Args:
@@ -179,7 +176,7 @@ class TempestBase(Client):
         # Attempt to coerce common literal types (e.g., str, int) to the enum
         try:
             return enum_class(value)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             valid_values = [e.value for e in enum_class]
             raise ValueError(
                 f"Invalid {param_name}: {value!r}. Valid: {valid_values}"
