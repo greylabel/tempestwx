@@ -17,7 +17,6 @@ from tempestwx._client.decorators import make_request
 from tempestwx._client.processor import model_instance
 from tempestwx._models.better_forecast import BetterForecast
 from tempestwx._models.units_default import (
-    TEMPEST_DEFAULT_UNITS,
     UnitsDistance,
     UnitsPrecip,
     UnitsPressure,
@@ -34,11 +33,11 @@ class TempestBetterForecast(TempestBase):
         self,
         station_id: int,
         *,
-        units_temp: UnitsTemp | str = TEMPEST_DEFAULT_UNITS.units_temp,
-        units_wind: UnitsWind | str = TEMPEST_DEFAULT_UNITS.units_wind,
-        units_pressure: UnitsPressure | str = TEMPEST_DEFAULT_UNITS.units_pressure,
-        units_precip: UnitsPrecip | str = TEMPEST_DEFAULT_UNITS.units_precip,
-        units_distance: UnitsDistance | str = TEMPEST_DEFAULT_UNITS.units_distance,
+        units_temp: UnitsTemp | str | None = None,
+        units_wind: UnitsWind | str | None = None,
+        units_pressure: UnitsPressure | str | None = None,
+        units_precip: UnitsPrecip | str | None = None,
+        units_distance: UnitsDistance | str | None = None,
     ) -> BetterForecast:
         """Get current conditions and Better Forecast data for a station.
 
@@ -48,15 +47,15 @@ class TempestBetterForecast(TempestBase):
         Args:
             station_id: Unique station identifier. Must be a positive integer.
             units_temp: Temperature units (allowed: 'c', 'f').
-                Defaults to 'c'.
+                Defaults to the client's settings.
             units_wind: Wind units (allowed: 'mph', 'kph', 'kts', 'mps', 'bft',
-                'lfm'). Defaults to 'mps'.
+                'lfm'). Defaults to the client's settings.
             units_pressure: Pressure units (allowed: 'mb', 'inhg', 'mmhg', 'hpa').
-                Defaults to 'mb'.
+                Defaults to the client's settings.
             units_precip: Precipitation units (allowed: 'mm', 'cm', 'in').
-                Defaults to 'mm'.
+                Defaults to the client's settings.
             units_distance: Distance units (allowed: 'km', 'mi').
-                Defaults to 'km'.
+                Defaults to the client's settings.
 
         Returns:
             Current conditions plus Better Forecast.
@@ -68,25 +67,14 @@ class TempestBetterForecast(TempestBase):
         if station_id <= 0:
             raise ValueError("station_id must be a positive integer.")
 
-        # Validate and convert all unit parameters
-        validated_temp = self._validate_enum_param("units_temp", units_temp, UnitsTemp)
-        validated_wind = self._validate_enum_param("units_wind", units_wind, UnitsWind)
-        validated_pressure = self._validate_enum_param(
-            "units_pressure", units_pressure, UnitsPressure
-        )
-        validated_precip = self._validate_enum_param(
-            "units_precip", units_precip, UnitsPrecip
-        )
-        validated_distance = self._validate_enum_param(
-            "units_distance", units_distance, UnitsDistance
-        )
-
         return self._get(  # type: ignore[no-any-return]
             "better_forecast",
             station_id=station_id,
-            units_temp=validated_temp.value,
-            units_wind=validated_wind.value,
-            units_pressure=validated_pressure.value,
-            units_precip=validated_precip.value,
-            units_distance=validated_distance.value,
+            **self._unit_params(
+                units_temp=units_temp,
+                units_wind=units_wind,
+                units_pressure=units_pressure,
+                units_precip=units_precip,
+                units_distance=units_distance,
+            ),
         )

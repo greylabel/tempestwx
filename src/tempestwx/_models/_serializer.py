@@ -71,9 +71,15 @@ class StrEnum(str, Enum, metaclass=StrEnumMeta):  # noqa: UP042
             value: The value to look up.
 
         Returns:
-            The enum member matching the value (case-insensitive).
+            The enum member whose value or name matches (case-insensitive), or
+            None if there is none, which makes Enum raise a ValueError.
         """
-        return cls[value.lower()]
+        if isinstance(value, str):
+            key = value.lower()
+            for member in cls._member_map_.values():
+                if key in (member.value.lower(), member.name.lower()):
+                    return member
+        return None
 
     def __str__(self) -> str:
         return self.name
@@ -114,11 +120,7 @@ class StrEnum(str, Enum, metaclass=StrEnumMeta):  # noqa: UP042
         if isinstance(v, cls):
             return v
         if isinstance(v, str):
-            try:
-                return cls(v)
-            except ValueError:
-                # Try case-insensitive match using _missing_
-                return cls._missing_(v)  # type: ignore[no-untyped-call]
+            return cls(v)
         return v
 
 

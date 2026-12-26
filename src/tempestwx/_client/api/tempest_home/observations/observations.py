@@ -31,9 +31,7 @@ from tempestwx._models.station_observation_latest import (
 )
 from tempestwx._models.station_observations import StationObservation
 from tempestwx._models.units_default import (
-    TEMPEST_DEFAULT_UNITS,
     Bucket,
-    Format,
     UnitsDistance,
     UnitsPrecip,
     UnitsPressure,
@@ -52,13 +50,13 @@ class TempestObservations(TempestBase):
         *,
         start_time: int | None = None,
         end_time: int | None = None,
-        bucket: Bucket | int = TEMPEST_DEFAULT_UNITS.bucket.value,
+        bucket: Bucket | int | None = None,
         obs_fields: str = "",  # comma-separated observation field names
-        units_temp: UnitsTemp | str = TEMPEST_DEFAULT_UNITS.units_temp,
-        units_wind: UnitsWind | str = TEMPEST_DEFAULT_UNITS.units_wind,
-        units_pressure: UnitsPressure | str = (TEMPEST_DEFAULT_UNITS.units_pressure),
-        units_precip: UnitsPrecip | str = TEMPEST_DEFAULT_UNITS.units_precip,
-        units_distance: UnitsDistance | str = (TEMPEST_DEFAULT_UNITS.units_distance),
+        units_temp: UnitsTemp | str | None = None,
+        units_wind: UnitsWind | str | None = None,
+        units_pressure: UnitsPressure | str | None = None,
+        units_precip: UnitsPrecip | str | None = None,
+        units_distance: UnitsDistance | str | None = None,
     ) -> StationObservation:
         """Get observations for a station (historical / range query).
 
@@ -74,21 +72,21 @@ class TempestObservations(TempestBase):
                 ``start_time``.
             bucket: Aggregation bucket size (minutes) accepted by the API. May be
                 either a ``Bucket`` enum member or its underlying integer value.
-                Defaults to 1 (no aggregation). Allowed values: 1, 5, 30, 180.
+                Defaults to the client's settings. Allowed values: 1, 5, 30, 180.
             obs_fields: Comma separated list of observation field names to limit the
-                response. Field names must be in the allowed set published by the
-                API (e.g. "timestamp,air_temperature,wind_avg" - list subject to
-                API docs). Empty string requests all default fields.
+                response (e.g. "air_temp,wind_avg"). Use the names the API returns
+                in ``ob_fields``. The API always includes ``timestamp`` and
+                ``report_interval``. An empty string requests all fields.
             units_temp: Temperature units (allowed: 'c', 'f').
-                Defaults to 'c'.
+                Defaults to the client's settings.
             units_wind: Wind units (allowed: 'mph', 'kph', 'kts', 'mps', 'bft',
-                'lfm'). Defaults to 'mps'.
+                'lfm'). Defaults to the client's settings.
             units_pressure: Pressure units (allowed: 'mb', 'inhg', 'mmhg', 'hpa').
-                Defaults to 'mb'.
+                Defaults to the client's settings.
             units_precip: Precipitation units (allowed: 'mm', 'cm', 'in').
-                Defaults to 'mm'.
+                Defaults to the client's settings.
             units_distance: Distance units (allowed: 'km', 'mi').
-                Defaults to 'km'.
+                Defaults to the client's settings.
 
         Returns:
             Station observations.
@@ -108,25 +106,8 @@ class TempestObservations(TempestBase):
         if start_time is not None and end_time is not None and start_time > end_time:
             raise ValueError("start_time cannot be greater than end_time.")
 
-        # Validate and convert all unit parameters
-        if isinstance(bucket, int):
-            bucket_for_validate: Bucket | str = Bucket(bucket)
-        else:
-            bucket_for_validate = bucket
-
-        validate_bucket = self._validate_enum_param(
-            "bucket", bucket_for_validate, Bucket
-        )
-        validated_temp = self._validate_enum_param("units_temp", units_temp, UnitsTemp)
-        validated_wind = self._validate_enum_param("units_wind", units_wind, UnitsWind)
-        validated_pressure = self._validate_enum_param(
-            "units_pressure", units_pressure, UnitsPressure
-        )
-        validated_precip = self._validate_enum_param(
-            "units_precip", units_precip, UnitsPrecip
-        )
-        validated_distance = self._validate_enum_param(
-            "units_distance", units_distance, UnitsDistance
+        validated_bucket = self._validate_enum_param(
+            "bucket", self.settings.units.bucket if bucket is None else bucket, Bucket
         )
 
         # Basic obs_fields validation
@@ -142,18 +123,21 @@ class TempestObservations(TempestBase):
                     "Invalid field name(s) in obs_fields: "
                     f"{invalid}. Field names must be snake_case alphanumeric."
                 )
+            obs_fields = ",".join(raw_fields)
 
         return self._get(  # type: ignore[no-any-return]
             f"observations/stn/{station_id}",
             time_start=start_time,
             time_end=end_time,
-            bucket=validate_bucket.value,  # send raw integer expected by API
-            obs_fields=obs_fields,
-            units_temp=validated_temp,
-            units_wind=validated_wind,
-            units_pressure=validated_pressure,
-            units_precip=validated_precip,
-            units_distance=validated_distance,
+            bucket=validated_bucket.value,
+            ob_fields=obs_fields or None,  # the API ignores 'obs_fields'
+            **self._unit_params(
+                units_temp=units_temp,
+                units_wind=units_wind,
+                units_pressure=units_pressure,
+                units_precip=units_precip,
+                units_distance=units_distance,
+            ),
         )
 
     @make_request(model_instance(DeviceObservation))
@@ -164,7 +148,6 @@ class TempestObservations(TempestBase):
         day_offset: int = 0,
         time_start: int | None = None,
         time_end: int | None = None,
-        format: Format | str | None = None,
     ) -> DeviceObservation:
         """Get observations for a specific device (e.g., Tempest sensor).
 
@@ -179,10 +162,6 @@ class TempestObservations(TempestBase):
             time_start: Unix epoch seconds (UTC) lower bound inside the chosen day (if
                 provided must be > 0). Must be <= ``time_end`` if both provided.
             time_end: Unix epoch seconds (UTC) upper bound (if provided must be > 0).
-            format: Optional response format (e.g. "json" or "csv") if supported. Case
-                insensitive. If provided must be one of {"json","csv"}.
-                Format units (allowed: 'csv').
-                Defaults to JSON response if not provided.
 
         Returns:
             Device observations.
@@ -200,20 +179,11 @@ class TempestObservations(TempestBase):
         if time_start is not None and time_end is not None and time_start > time_end:
             raise ValueError("time_start cannot be greater than time_end.")
 
-        if format is not None:
-            fmt = format.lower()
-            allowed_formats = {"csv"}
-            if fmt not in allowed_formats:
-                allowed = sorted(allowed_formats)
-                raise ValueError(f"Invalid format '{format}'. Allowed: {allowed}")
-            format = fmt
-
         return self._get(  # type: ignore[no-any-return]
             f"observations/device/{device_id}",
             day_offset=day_offset,
             time_start=time_start,
             time_end=time_end,
-            format=format,
         )
 
     @make_request(model_instance(StationObservationLatest))
@@ -230,7 +200,9 @@ class TempestObservations(TempestBase):
             station_id: Unique station identifier. Must be positive.
 
         Returns:
-            Latest Station observation
+            Latest station observation. The API always sends the readings in
+            metric units (c, mps, mb, mm, km). ``station_units`` holds the station
+            owner's display preferences, not the units of the readings.
 
         Raises:
             ValueError: If ``station_id`` is invalid.

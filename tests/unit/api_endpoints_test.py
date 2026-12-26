@@ -113,12 +113,6 @@ def test_obs_device_success() -> None:
     assert (tr.last_request.params or {}).get("day_offset") == 1
 
 
-def test_obs_device_invalid_format_raises() -> None:
-    client, _ = make_client_with({})
-    with pytest.raises(ValueError):
-        client.obs_device(5, format="xml")
-
-
 # Observations latest
 
 

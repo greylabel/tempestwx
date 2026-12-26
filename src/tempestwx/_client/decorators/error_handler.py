@@ -5,6 +5,8 @@ and raise appropriate exceptions based on HTTP status codes. It integrates
 with the decorator chain to handle error responses before processing.
 """
 
+from typing import Any
+
 from httpx2 import codes
 
 from tempestwx._http import Request, Response, UnexpectedResponseError
@@ -34,6 +36,18 @@ def parse_error_message(response: Response) -> str:
     return codes.get_reason_phrase(response.status_code)
 
 
+def _reports_error(content: dict[str, Any]) -> bool:
+    """Check for an error status in the body of a successful response.
+
+    The API sends some errors, such as invalid forecast units, with HTTP 200 and
+    a non-zero status_code. A SUCCESS message is trusted whatever the code.
+    """
+    status = content.get("status")
+    if not isinstance(status, dict) or not status.get("status_code"):
+        return False
+    return not str(status.get("status_message", "")).startswith("SUCCESS")
+
+
 def handle_errors(request: Request, response: Response) -> None:
     """Parse response and raise appropriate exception if an error occurred.
 
@@ -49,8 +63,8 @@ def handle_errors(request: Request, response: Response) -> None:
     Raises:
         HTTPError subclass: Appropriate exception based on status code
             (e.g., BadRequestError, UnauthorisedError, NotFoundError).
-        UnexpectedResponseError: If the response is a redirect or its body is
-            not a JSON object.
+        UnexpectedResponseError: If the response is a redirect, its body is
+            not a JSON object, or its body reports an error despite a 2xx code.
     """
     if codes.is_error(response.status_code):
         error_str = error_format.format(
@@ -65,6 +79,8 @@ def handle_errors(request: Request, response: Response) -> None:
         problem = "expected a 2xx response (redirects are not followed)"
     elif response.content is None:
         problem = "expected a JSON object in the response body"
+    elif _reports_error(response.content):
+        problem = parse_error_message(response)
     else:
         return
     raise UnexpectedResponseError(

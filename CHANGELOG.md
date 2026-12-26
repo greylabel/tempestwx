@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+- Fix `forecast()` and `obs_station()` ignoring the unit and bucket settings from `config.json`, `TEMPEST_DEFAULT_UNIT_*` variables, and `UnitsOverrides`. **If you have configured units, returned values will now be in those units.** Before, they were always metric.
+- Fix `obs_station(units_precip="in")` returning millimeters.
+- Fix `obs_station(obs_fields=...)` having no effect.
+- Raise `UnexpectedResponseError` when the API reports an error with HTTP 200, such as invalid forecast units.
+- Raise `ValueError` instead of `KeyError` for invalid units.
+- Add the `station` field to `BetterForecast`, so that `forecast()` no longer warns about an unknown attribute.
+- Remove the `format` argument from `obs_device()`. Its only accepted value, `csv`, never worked.
+
 ## v0.1.0
 
 - Require Python 3.14 or later. v0.0.8 is the last version that supports Python 3.11, 3.12, and 3.13.

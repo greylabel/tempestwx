@@ -139,7 +139,7 @@ class UnexpectedResponseError(HTTPError):
     """The response is not an error status, but can't be used either.
 
     Raised for redirects, which are not followed by default, and for
-    successful responses whose body is not a JSON object.
+    successful responses whose body is not a JSON object or reports an error.
     """
 
 

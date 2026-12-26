@@ -26,6 +26,13 @@ from types import MappingProxyType
 from typing import Any
 
 from tempestwx._http import Client, Request, Response, Transport
+from tempestwx._models.units_default import (
+    UnitsDistance,
+    UnitsPrecip,
+    UnitsPressure,
+    UnitsTemp,
+    UnitsWind,
+)
 from tempestwx.settings import Settings
 from tempestwx.settings_loader import load_settings
 
@@ -179,6 +186,39 @@ class TempestBase(Client):
             raise ValueError(
                 f"Invalid {param_name}: {value!r}. Valid: {valid_values}"
             ) from None
+
+    def _unit_params(
+        self,
+        *,
+        units_temp: UnitsTemp | str | None,
+        units_wind: UnitsWind | str | None,
+        units_pressure: UnitsPressure | str | None,
+        units_precip: UnitsPrecip | str | None,
+        units_distance: UnitsDistance | str | None,
+    ) -> dict[str, Any]:
+        """Build unit query parameters, using the client's settings for None.
+
+        Returns:
+            Mapping of parameter name to the value the API expects.
+
+        Raises:
+            ValueError: If a unit is not valid.
+        """
+        units = {
+            "units_temp": (units_temp, UnitsTemp),
+            "units_wind": (units_wind, UnitsWind),
+            "units_pressure": (units_pressure, UnitsPressure),
+            "units_precip": (units_precip, UnitsPrecip),
+            "units_distance": (units_distance, UnitsDistance),
+        }
+        return {
+            name: self._validate_enum_param(
+                name,
+                getattr(self.settings.units, name) if value is None else value,
+                enum_class,
+            ).value
+            for name, (value, enum_class) in units.items()
+        }
 
     def send(self, request: Request) -> Response | Coroutine[None, None, Response]:
         """Build request url and headers, and send with underlying transport.

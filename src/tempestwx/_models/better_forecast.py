@@ -5,6 +5,7 @@ from pydantic import ConfigDict
 from ._serializer import Model
 from .better_forecast_current_conditions import BetterForecastCurrentConditions
 from .better_forecast_forecast import BetterForecastForecast
+from .better_forecast_station import BetterForecastStation
 from .better_forecast_units import BetterForecastUnits
 from .status import Status
 
@@ -22,7 +23,7 @@ class BetterForecast(Model):
     source_id_conditions: float | int | None = None  # number
 
     # Omitted from docs but present in API
-    # station:
+    station: BetterForecastStation | None = None  # object
 
     model_config = ConfigDict(
         populate_by_name=True,

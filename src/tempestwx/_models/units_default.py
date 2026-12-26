@@ -98,10 +98,6 @@ class Bucket(Enum):
     ONE_EIGHTY = 180
 
 
-class Format(StrEnum):
-    csv = "csv"
-
-
 class Conditions(StrEnum):
     clear = "Clear"
     sunny = "Sunny"
@@ -169,7 +165,6 @@ class UnitsDefault(Model):
     # units_other: UnitsOther = UnitsOther.metric
 
     bucket: Bucket = Bucket.ONE
-    # format_: Format = None # Default is JSON if not specified
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -180,10 +175,4 @@ class UnitsDefault(Model):
     )
 
 
-# A reusable instance of default units for importing across the codebase.
-# This avoids accessing Pydantic model fields on the class, which raises
-# AttributeError via Pydantic's __getattr__. Use TEMPEST_DEFAULT_UNITS.<field>.
-TEMPEST_DEFAULT_UNITS: UnitsDefault = UnitsDefault()
-
-
-__all__ = ["UnitsDefault", "TEMPEST_DEFAULT_UNITS"]
+__all__ = ["UnitsDefault"]
