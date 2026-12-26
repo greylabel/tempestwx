@@ -1,6 +1,8 @@
-# Tempest
+# tempestwx
 
-Python SDK for the [Tempest Home API](https://apidocs.tempestwx.com), with sync and async clients and typed results.
+Python SDK for the [Tempest Home API](https://apidocs.tempestwx.com), with sync and async clients and typed results. Get observations, forecasts, and statistics from your [Tempest weather station](https://tempest.earth/tempest-home-weather-system/).
+
+This is an unofficial project, not affiliated with or endorsed by WeatherFlow-Tempest, Inc.
 
 ## Installation
 
@@ -27,6 +29,10 @@ with Tempest() as client:
 ```
 
 Without a `with` block, call `client.close()` when you are done.
+
+### Data access
+
+A personal access token gives access to the stations you own, for personal, non-commercial use. For other people's public stations, you only get metadata. Commercial use needs a TempestOne subscription or an agreement with Tempest. See the [Remote Data Access Policy](https://apidocs.tempestwx.com/reference/remote-data-access-policy).
 
 ### Async
 
@@ -60,12 +66,14 @@ Without an `async with` block, call `await client.aclose()` when you are done.
 | `station(station_id)` | One station, with its devices | |
 | `forecast(station_id)` | Current conditions, and daily and hourly forecasts | Configurable |
 | `obs_station(station_id)` | Latest observation, or a time range with `time_start` and optionally `time_end` | Configurable |
-| `obs_station_latest(station_id)` | Latest observation, with derived and daily values | Metric |
+| `obs_station_latest(station_id)` | Latest observation, with [derived](https://apidocs.tempestwx.com/reference/derived-metrics) and daily values | Metric |
 | `obs_device(device_id)` | Observations of today, of another day with `day_offset`, or for a time range with `time_start` and `time_end` | Metric |
 | `obs_device_csv(device_id)` | Same as `obs_device()`, as CSV text | Metric |
 | `obs_device_latest(device_id)` | Latest observation, with a summary | Metric |
 | `stats(station_id)` | Statistics for all days, weeks, months, and years | Metric |
 | `get(path, params)` | JSON from an endpoint that the SDK doesn't support yet | |
+
+A station is one or more devices at the same location. Use the station methods in most cases, because they return data from the sensors you chose as primary. Use the device methods if you need data from one specific device. See [Station vs. Device](https://apidocs.tempestwx.com/reference/station-vs-device).
 
 Times are in epoch seconds (UTC). The `bucket` argument of `obs_station()` sets the minutes per observation, which also limits the time range: 1 minute (1 day), 5 minutes (5 days), 30 minutes (30 days), or 180 minutes (180 days).
 
