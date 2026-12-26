@@ -71,3 +71,21 @@ async def test_token_as_is_isolated_between_tasks() -> None:
 
         await asyncio.gather(call_as("one"), call_as("two"), client.stations())
     assert sorted(sent) == ["Bearer base", "Bearer one", "Bearer two"]
+
+
+@pytest.mark.asyncio
+async def test_async_call_keeps_token_from_when_it_was_created() -> None:
+    sent: list[str] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(request.headers["authorization"])
+        return httpx2.Response(200, json={"stations": []})
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handler)) as http:
+        client = Tempest(token="base", transport=AsyncTransport(http))
+        before = client.stations()
+        with client.token_as("temp"):
+            inside = client.stations()
+            await before
+        await inside
+    assert sent == ["Bearer base", "Bearer temp"]

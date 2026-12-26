@@ -9,6 +9,7 @@ All notable changes to this project will be documented in this file.
 - Raise `UnexpectedResponseError` for redirects and for successful responses without a JSON object body. These previously returned `None` or raised a `TypeError`.
 - Fix crashes on error responses with an unexpected body, and use the standard reason phrase when the API sends no message.
 - Fix `Tempest.token_as()` changing the token of every client instead of only the one it is called on.
+- Fix async calls created inside `Tempest.token_as()` but awaited after it ends using the wrong token. The token is now read when the call is made.
 - Hide access tokens in the `repr()` of clients, tokens, and settings, and in the request attached to HTTP exceptions.
 - Remove the `scope` attributes from `UnauthorisedError`. They were never set.
 

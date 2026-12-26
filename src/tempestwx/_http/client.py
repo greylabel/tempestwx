@@ -222,10 +222,11 @@ def send_and_process(
         function: Callable[Concatenate[Transport, P], tuple[Request, tuple[*Ts]]],
     ) -> Callable[Concatenate[Transport, P], R | Coroutine[None, None, R]]:
         async def async_send(
-            self: AsyncTransport, request: Request, params: tuple[*Ts]
+            pending: Coroutine[None, None, Response],
+            request: Request,
+            params: tuple[*Ts],
         ) -> R:
-            response = await self.send(request)
-            return post_func(request, response, *params)
+            return post_func(request, await pending, *params)
 
         @wraps(function)
         def wrapper(
@@ -235,7 +236,9 @@ def send_and_process(
 
             if self.is_async:
                 async_self = cast(AsyncTransport, self)
-                return async_send(async_self, request, params)
+                # Call 'send' now, not when awaited, so the request uses the
+                # token that is active when the caller makes the call.
+                return async_send(async_self.send(request), request, params)
 
             # Synchronous path: 'send' returns a Response immediately.
             sync_self = cast(SyncTransport, self)
