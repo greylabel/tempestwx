@@ -1,5 +1,6 @@
 """Tests for error mapping, unusable responses, and token redaction."""
 
+import traceback
 from typing import Any
 
 import httpx2
@@ -91,6 +92,15 @@ def test_unexpected_responses(
     api.reply = httpx2.Response(code, **kwargs)
     with pytest.raises(errors.UnexpectedResponseError, match=match):
         api.call("stations")
+
+
+def test_traceback_leaves_out_response_values(api: FakeApi) -> None:
+    api.reply = httpx2.Response(200, json={"stations": [{"latitude": "private"}]})
+    with pytest.raises(errors.UnexpectedResponseError) as exc_info:
+        api.call("stations")
+    trace = "".join(traceback.format_exception(exc_info.value))
+    assert "latitude" in trace
+    assert "private" not in trace
 
 
 @pytest.mark.parametrize(

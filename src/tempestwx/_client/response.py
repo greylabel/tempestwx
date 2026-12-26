@@ -40,12 +40,13 @@ def parse_model[M: Model](model: type[M]) -> Callable[[httpx2.Response], M]:
         try:
             return model(**content)
         except ValidationError as exc:
-            # Leave out the values, which may include the station's location.
+            # Leave out the values, which may include the station's location. The
+            # original error would show them in tracebacks, so don't chain it.
             fields = ", ".join(
                 ".".join(map(str, error["loc"])) for error in exc.errors()
             )
             problem = f"unexpected data for {model.__name__}: {fields}"
-            raise _unexpected(response, problem) from exc
+            raise _unexpected(response, problem) from None
 
     return parse
 
