@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.2.1
+
+No changes to the SDK itself.
+
+- Explain in the README which data a token gives access to, when to use the station or device methods, and that this is an unofficial project.
+- Add a fuller description, more keywords and classifiers, and links to the package metadata.
+
 ## v0.2.0
 
 This release has breaking changes. See [Upgrading from v0.1](README.md#upgrading-from-v01).

@@ -6,7 +6,7 @@
 
 [project]
 name = "tempestwx"
-version = "0.2.0"
+version = "0.2.1"
 description = "Unofficial Python SDK for the Tempest weather station API, with sync and async clients"
 authors = [{ name = "Grant Gaudet", email = "grant@greylabel.net" }]
 requires-python = ">=3.14"
