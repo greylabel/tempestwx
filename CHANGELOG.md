@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.1.1
 
 - Fix `forecast()` and `obs_station()` ignoring the unit and bucket settings from `config.json`, `TEMPEST_DEFAULT_UNIT_*` variables, and `UnitsOverrides`. **If you have configured units, returned values will now be in those units.** Before, they were always metric.
 - Fix `obs_station(units_precip="in")` returning millimeters.
