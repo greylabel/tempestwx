@@ -1,15 +1,15 @@
 name: Setup
 description: Setup for python + uv project workflows
+inputs:
+  python-version:
+    description: Python version to use. Defaults to the one in .python-version.
+    default: ""
 runs:
   using: composite
   steps:
-    - name: Setup Python
-      uses: actions/setup-python@v7
-      with:
-        python-version-file: .python-version
-
     - name: Install uv
       uses: astral-sh/setup-uv@v10.4.2
       with:
         enable-cache: true
+        python-version: ${{ inputs.python-version }}
         version: "0.14.0"
