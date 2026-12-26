@@ -94,7 +94,7 @@ show_error_codes = true
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
-addopts = ["--verbosity=2", "--showlocals"]
+addopts = ["--verbosity=2", "--showlocals", "-m not live"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope = "function"
@@ -105,6 +105,7 @@ filterwarnings = [
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",
+    "live: marks tests that call the live API (run with 'just check-live')",
 ]
 
 [tool.ruff]

@@ -9,10 +9,11 @@ Run this against the built wheel/sdist in a clean virtualenv to
 validate publishable artifacts.
 """
 
+import asyncio
 import os
 from importlib import metadata as importlib_metadata
 
-from tempestwx import Tempest, load_settings
+from tempestwx import AsyncTempest, Tempest, load_settings
 
 try:
     import pytest
@@ -52,16 +53,13 @@ def test_client_constructs_and_uses_env_token() -> None:
     composition to ensure core plumbing works from the installed package.
     """
     # 1) Explicit token
-    c = Tempest(token="abc123")
-    assert c.token == "abc123"
-    # Authorization header uses the provided token
-    headers = c._create_headers()  # protected, but safe for smoke validation
-    assert headers["Authorization"] == "Bearer abc123"
-    assert headers["Content-Type"] == "application/json"
-
-    # _build_url should prefix non-absolute paths with the API base
-    base = load_settings().api_uri_normalized
-    assert c._build_url("stations").startswith(base)
+    with Tempest(token="abc123") as c:
+        assert c.token == "abc123"
+        # The request uses the provided token and the API base
+        request = c._build_request(c._http, c._stations())
+        assert request.headers["Authorization"] == "Bearer abc123"
+        base = load_settings().api_uri_normalized
+        assert str(request.url) == f"{base}stations"
 
     # 2) Environment-provided token via settings loader
     # Stash prior env value and set a temporary token
@@ -71,14 +69,10 @@ def test_client_constructs_and_uses_env_token() -> None:
         # Ensure settings cache is cleared so environment is re-read
         load_settings.cache_clear()
 
-        c2 = Tempest()
-        assert c2.token == "envtoken"
-        headers2 = c2._create_headers()
-        assert headers2["Authorization"] == "Bearer envtoken"
-
-        # Sanity: repr does not crash and includes class name
-        r = repr(c2)
-        assert "Tempest(" in r
+        with Tempest() as c2:
+            assert c2.token == "envtoken"
+            # Sanity: repr does not crash, and hides the token
+            assert repr(c2) == "Tempest(token='***')"
     finally:
         # Restore prior env and reload settings to not leak state
         if prior is None:
@@ -88,10 +82,21 @@ def test_client_constructs_and_uses_env_token() -> None:
         load_settings.cache_clear()
 
 
+def test_async_client_constructs() -> None:
+    """The async client can be constructed and closed."""
+
+    async def run() -> None:
+        async with AsyncTempest(token="abc123") as client:
+            assert client.token == "abc123"
+
+    asyncio.run(run())
+
+
 def _run_as_script() -> None:
     """Execute checks when run as a plain script (no pytest)."""
     test_import_and_version_consistency()
     test_client_constructs_and_uses_env_token()
+    test_async_client_constructs()
 
 
 if __name__ == "__main__":  # pragma: no cover - manual script entrypoint

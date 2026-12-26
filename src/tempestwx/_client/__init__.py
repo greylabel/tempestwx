@@ -1,9 +1,6 @@
-"""High-level client interfaces.
+"""Clients for the Tempest Home API."""
 
-Provides the unified ``Tempest`` client that aggregates all API endpoints
-into a single interface. This is the primary entry point for users.
-"""
+from .async_client import AsyncTempest
+from .sync_client import Tempest
 
-from .client import Tempest
-
-__all__ = ["Tempest"]
+__all__ = ["AsyncTempest", "Tempest"]

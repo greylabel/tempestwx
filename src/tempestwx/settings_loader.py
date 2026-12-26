@@ -23,14 +23,6 @@ from dotenv import load_dotenv as _load_dotenv
 from ._models.units_default import Bucket, UnitsDefault
 from .settings import Settings, UnitsOverrides
 
-# Candidate config file paths to scan (first existing wins)
-_CONFIG_CANDIDATES = [
-    # Explicit path via env var
-    os.environ.get("TEMPEST_CONFIG_PATH"),
-    # Project local
-    str(Path.cwd() / "config.json"),
-]
-
 _JSON_KEY_MAP = {
     "api_uri": "api_uri",
     # Units
@@ -66,7 +58,8 @@ def _first_existing_path() -> Path | None:
     Returns:
         Path to the first existing config file, or None if none found.
     """
-    for candidate in _CONFIG_CANDIDATES:
+    # Read on every load, so that reload_settings() picks up changes.
+    for candidate in (os.environ.get("TEMPEST_CONFIG_PATH"), "config.json"):
         if candidate:
             p = Path(candidate)
             if p.is_file():
@@ -146,7 +139,7 @@ def load_settings() -> Settings:
     1. Library defaults (hardcoded in Settings class)
     2. JSON config file (from TEMPEST_CONFIG_PATH or ./config.json)
     3. .env file values (loaded with override=False to respect existing env)
-    4. Environment variables (TEMPEST_ACCESS_TOKEN, TEMPEST_API_URI, etc.)
+    4. Environment variables (TEMPEST_ACCESS_TOKEN, TEMPEST_TIMEOUT, etc.)
 
     The result is cached via @lru_cache, so subsequent calls return the same
     Settings instance without re-reading files or environment. Use
@@ -173,7 +166,10 @@ def load_settings() -> Settings:
         os.environ.get("TEMPEST_API_URI") or json_cfg.get("api_uri") or base.api_uri
     )
     token = os.environ.get("TEMPEST_ACCESS_TOKEN") or None
-    return Settings(api_uri=api_uri, token=token, units=units)
+    timeout = (
+        os.environ.get("TEMPEST_TIMEOUT") or json_cfg.get("timeout") or base.timeout
+    )
+    return Settings(api_uri=api_uri, token=token, units=units, timeout=timeout)
 
 
 def reload_settings() -> Settings:

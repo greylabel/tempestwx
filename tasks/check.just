@@ -22,6 +22,11 @@ check-format:
 check-security:
     uv run bandit --recursive --configfile=pyproject.toml {{SOURCES}}
 
+# check against the live API (needs TEMPEST_ACCESS_TOKEN)
+[group('check')]
+check-live:
+    uv run pytest -m live --no-showlocals --tb=short {{TESTS}}/live
+
 # check unit tests
 [group('check')]
 check-test numprocesses="auto":

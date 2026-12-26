@@ -93,11 +93,14 @@ class Settings(BaseModel):
             set from TEMPEST_ACCESS_TOKEN environment variable.
         units: Default unit preferences for temperature, pressure, wind,
             distance, precipitation, brightness, and solar radiation.
+        timeout: Seconds to wait for the API to connect or send data before
+            giving up. Doesn't apply to a custom ``http_client``.
     """
 
     api_uri: str = Field(default=_DEFAULT_API_URI)
     token: str | None = Field(default=None, repr=False)
     units: UnitsDefault = Field(default_factory=UnitsDefault)
+    timeout: float = Field(default=5.0, gt=0)
 
     model_config = {
         "frozen": True,
@@ -112,6 +115,7 @@ class Settings(BaseModel):
         api_uri: str | None = None,
         units: UnitsDefault | None = None,
         units_overrides: UnitsOverrides | None = None,
+        timeout: float | None = None,
     ) -> Settings:
         """Return a new Settings with selected fields overridden.
 
@@ -127,6 +131,7 @@ class Settings(BaseModel):
             units: If provided, replaces the current units entirely.
             units_overrides: If provided (and ``units`` is not), applies only those unit
                 fields set on the overrides object.
+            timeout: If provided, overrides the current timeout.
 
         Returns:
             A new immutable Settings instance reflecting the requested changes.
@@ -143,6 +148,7 @@ class Settings(BaseModel):
             api_uri=api_uri or self.api_uri,
             token=self.token if token is None else token,
             units=new_units,
+            timeout=self.timeout if timeout is None else timeout,
         )
 
     @cached_property

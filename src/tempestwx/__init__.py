@@ -1,18 +1,16 @@
-"""Tempest SDK for Python.
+"""Python SDK for the Tempest Home API.
 
-Primary entry points:
-- ``Tempest`` - high-level synchronous client
-- Settings helpers: ``Settings``, ``UnitsOverrides``, ``load_settings``,
-    ``reload_settings``
+- ``Tempest`` and ``AsyncTempest``: the clients
+- ``tempestwx.errors``: exceptions raised by the clients
+- ``tempestwx.models``: result types and unit enums
+- ``Settings``, ``UnitsOverrides``, ``load_settings``, ``reload_settings``:
+    configuration
 
-The official Tempest API documentation: https://apidocs.tempestwx.com
-
-Note: The top-level package intentionally exposes a narrow surface area.
-HTTP primitives, error classes, and data models are available from their
-subpackages (e.g., ``tempestwx._http`` and ``tempestwx._models``).
+Modules whose names start with an underscore are internal and may change.
 """
 
-from ._client import Tempest
+from . import errors, models
+from ._client import AsyncTempest, Tempest
 from .settings import Settings, UnitsOverrides
 from .settings_loader import load_settings, reload_settings
 from .version import __version__
@@ -20,8 +18,12 @@ from .version import __version__
 __all__ = [
     # Version
     "__version__",
-    # Client
+    # Clients
+    "AsyncTempest",
     "Tempest",
+    # Modules
+    "errors",
+    "models",
     # Settings helpers
     "Settings",
     "UnitsOverrides",
