@@ -2,13 +2,12 @@
 
 from pydantic import ConfigDict
 
-from ._serializer import Model
+from ._serializer import ArrayModel
 
 Numeric = int | float | None
-Raw = str | int | float | None
 
 
-class SkyObservation(Model):
+class SkyObservation(ArrayModel):
     """Structured representation of an obs_sky array entry.
 
     Indices (0..16):
@@ -48,63 +47,6 @@ class SkyObservation(Model):
     nearcast_rain_accumulation: Numeric = None
     local_day_nearcast_rain_accumulation: Numeric = None
     precipitation_analysis_type: int | None = None
-
-    @classmethod
-    def from_array(cls, array: list[Raw]) -> SkyObservation:
-        """Convert API array format to structured model.
-
-        Args:
-            array: Raw array with 17 observation values.
-
-        Returns:
-            Structured SkyObservation instance.
-        """
-        padded = list(array) + [None] * (17 - len(array))
-        return cls(
-            timestamp=padded[0],
-            lux=padded[1],
-            uv=padded[2],
-            rain_accumulation=padded[3],
-            wind_lull=padded[4],
-            wind_average=padded[5],
-            wind_gust=padded[6],
-            wind_direction=padded[7],
-            battery=padded[8],
-            reporting_interval=padded[9],
-            solar_radiation=padded[10],
-            local_day_rain_accumulation=padded[11],
-            precipitation_type=padded[12],
-            wind_interval=padded[13],
-            nearcast_rain_accumulation=padded[14],
-            local_day_nearcast_rain_accumulation=padded[15],
-            precipitation_analysis_type=padded[16],
-        )
-
-    def to_array(self) -> list[int | float | None]:
-        """Convert model to API array format.
-
-        Returns:
-            Array with 17 observation values in API order.
-        """
-        return [
-            self.timestamp,
-            self.lux,
-            self.uv,
-            self.rain_accumulation,
-            self.wind_lull,
-            self.wind_average,
-            self.wind_gust,
-            self.wind_direction,
-            self.battery,
-            self.reporting_interval,
-            self.solar_radiation,
-            self.local_day_rain_accumulation,
-            self.precipitation_type,
-            self.wind_interval,
-            self.nearcast_rain_accumulation,
-            self.local_day_nearcast_rain_accumulation,
-            self.precipitation_analysis_type,
-        ]
 
     model_config = ConfigDict(
         populate_by_name=True,

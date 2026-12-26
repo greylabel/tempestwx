@@ -4,13 +4,16 @@ Provides base classes and utilities for Pydantic models:
 - ``StrEnum`` - case-insensitive string enum with Pydantic validation
 - ``StrEnumMeta`` - metaclass enabling case-insensitive enum member lookup
 - ``Model`` - base response model with unknown attribute warnings
+- ``ArrayModel`` - base for values the API sends as arrays, such as observations
 - ``UnknownModelAttributeWarning`` - warning for undocumented API fields
 
 These utilities ensure robust handling of API responses while warning about
 undocumented fields that may appear in future API versions.
 """
 
+from collections.abc import Sequence
 from enum import Enum, EnumMeta
+from typing import Any, Self
 from warnings import warn
 
 from pydantic import AliasChoices, AliasPath, BaseModel
@@ -170,6 +173,29 @@ class Model(BaseModel):
                 "Please consider upgrading."
             )
             warn(msg, UnknownModelAttributeWarning, stacklevel=5)
+
+
+class ArrayModel(Model):
+    """Named form of a value array. Fields must be declared in array order."""
+
+    @classmethod
+    def from_array(cls, array: Sequence[Any]) -> Self:
+        """Create an instance from an API array.
+
+        Missing trailing values become None. Extra values, which the API sends for
+        some requests, are ignored.
+
+        Args:
+            array: Values in the order the API sends them.
+
+        Returns:
+            Instance with named fields.
+        """
+        return cls(**dict(zip(cls.model_fields, array, strict=False)))
+
+    def to_array(self) -> list[Any]:
+        """Return the values in the order the API sends them."""
+        return [getattr(self, name) for name in type(self).model_fields]
 
 
 class UnknownModelAttributeWarning(RuntimeWarning):

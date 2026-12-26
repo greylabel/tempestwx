@@ -3,6 +3,7 @@
 from pydantic import ConfigDict, Field
 
 from ._serializer import Model
+from .station_observation_row import StationObservationRow
 from .station_units import StationUnits
 from .status import Status
 
@@ -16,8 +17,16 @@ class StationObservation(Model):
     units: StationUnits | None = None  # object
     timezone: str | None = None  # string
 
-    # An array of observation value-arrays (aligned to obs_fields order)
+    # Arrays of values, laid out according to ob_fields. See rows().
     obs: list[list[float | int | str | None]] | None = None
+
+    def rows(self) -> list[StationObservationRow]:
+        """Return ``obs`` as named rows, oldest first."""
+        fields = self.ob_fields or []
+        return [
+            StationObservationRow(**dict(zip(fields, array, strict=False)))
+            for array in self.obs or []
+        ]
 
     model_config = ConfigDict(
         populate_by_name=True,
