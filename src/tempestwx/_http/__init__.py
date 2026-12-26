@@ -1,11 +1,11 @@
 """HTTP transport layer for the Tempest SDK.
 
 This package provides the low-level HTTP request/response infrastructure used
-by the Tempest API client. It abstracts over httpx to provide:
+by the Tempest API client. It abstracts over httpx2 to provide:
 
 - Request/Response dataclasses for structured HTTP operations
 - Transport interface supporting both sync and async operation modes
-- Concrete sync/async transport implementations using httpx
+- Concrete sync/async transport implementations using httpx2
 - HTTP error hierarchy with specific exception types for status codes
 - Client base class with transport management
 - Decorator utilities for request processing

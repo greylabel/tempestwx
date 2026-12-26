@@ -84,7 +84,7 @@ class Tempest(
     - Request construction and URL building
     - Error handling and exception raising
     - Response deserialization to Pydantic models
-    - Resource cleanup (httpx client connections)
+    - Resource cleanup (httpx2 client connections)
 
     Supports both synchronous and asynchronous operation modes depending on the
     transport implementation provided.

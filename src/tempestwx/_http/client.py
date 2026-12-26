@@ -22,7 +22,6 @@ from warnings import warn
 
 from .base import Request, Response, Transport
 from .concrete import AsyncTransport, SyncTransport
-from .error import UnauthorisedError
 from .wrapper import TransportWrapper
 
 R = TypeVar("R")
@@ -85,26 +84,25 @@ class Client(TransportWrapper):
     def __init__(
         self, transport: Transport | None, asynchronous: bool | None = None
     ) -> None:
+        conflict = (
+            transport is not None
+            and asynchronous is not None
+            and transport.is_async != asynchronous
+        )
+        # Own (and later close) the transport only if we instantiate it here.
+        self._owns_transport = transport is None or conflict
+        if self._owns_transport:
+            if transport is not None:
+                msg = (
+                    f"{type(transport)} with is_async={transport.is_async} passed"
+                    f" but asynchronous={asynchronous}!"
+                    f"\nA new {'Async' if asynchronous else 'Sync'}Transport"
+                    " was instantiated."
+                )
+                warn(msg, TransportConflictWarning, stacklevel=3)
+            transport = AsyncTransport() if asynchronous else SyncTransport()
+
         super().__init__(transport)
-
-        # Track whether we own the transport (and should close it)
-        self._owns_transport = transport is None
-
-        if self.transport.is_async and asynchronous is False:
-            self.transport = SyncTransport()
-            self._owns_transport = True
-        elif not self.transport.is_async and asynchronous is True:
-            self.transport = AsyncTransport()
-            self._owns_transport = True
-
-        if transport is not None and self.transport.is_async != transport.is_async:
-            msg = (
-                f"{type(transport)} with is_async={transport.is_async} passed"
-                f" but asynchronous={asynchronous}!"
-                f"\nA new {type(self.transport).__name__} was instantiated."
-            )
-            warn(msg, TransportConflictWarning, stacklevel=3)
-            self._owns_transport = True
 
     def send(self, request: Request) -> Response | Coroutine[None, None, Response]:
         """Send request with underlying transport.
@@ -223,17 +221,11 @@ def send_and_process(
     def decorator(
         function: Callable[Concatenate[Transport, P], tuple[Request, tuple[*Ts]]],
     ) -> Callable[Concatenate[Transport, P], R | Coroutine[None, None, R]]:
-        def try_post_func(request: Request, response: Response, *params: *Ts) -> R:
-            try:
-                return post_func(request, response, *params)
-            except UnauthorisedError:
-                raise
-
         async def async_send(
             self: AsyncTransport, request: Request, params: tuple[*Ts]
         ) -> R:
             response = await self.send(request)
-            return try_post_func(request, response, *params)
+            return post_func(request, response, *params)
 
         @wraps(function)
         def wrapper(
@@ -248,7 +240,7 @@ def send_and_process(
             # Synchronous path: 'send' returns a Response immediately.
             sync_self = cast(SyncTransport, self)
             response = sync_self.send(request)
-            return try_post_func(request, response, *params)
+            return post_func(request, response, *params)
 
         return wrapper  # type: ignore[return-value]
 

@@ -73,8 +73,8 @@ class Transport(ABC):
     sending, identified via the is_async property.
 
     Subclasses:
-        SyncTransport: Synchronous implementation using httpx.Client
-        AsyncTransport: Asynchronous implementation using httpx.AsyncClient
+        SyncTransport: Synchronous implementation using httpx2.Client
+        AsyncTransport: Asynchronous implementation using httpx2.AsyncClient
     """
 
     def __repr__(self) -> str:

@@ -7,7 +7,7 @@ with the decorator chain to handle error responses before processing.
 
 from typing import cast
 
-from httpx import codes
+from httpx2 import codes
 
 from tempestwx._http import Request, Response
 from tempestwx._http.error import get_error

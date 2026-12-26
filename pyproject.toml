@@ -14,7 +14,7 @@ readme = "README.md"
 license = { text = "MIT" }
 keywords = ["tempest", "weather", "api"]
 dependencies = [
-    "httpx>=0.28.1",
+    "httpx2>=2.18.1",
     "pydantic-settings>=2.16.2",
     "pydantic>=2.14.1",
     "python-dotenv>=1.2.4",
@@ -50,7 +50,6 @@ check = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.4.1",
     "pytest-cov>=7.1.0",
-    "pytest-httpx>=0.36.2",
     "pytest-mock>=3.17.0",
     "pytest-xdist>=3.8.0",
     "ruff>=0.17.3",
@@ -99,6 +98,11 @@ plugins = ["pydantic.mypy"]
 addopts = ["--verbosity=2", "--showlocals"]
 pythonpath = ["src"]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "error::DeprecationWarning",
+    "error::httpx2._exceptions.HTTPXDeprecationWarning",
+]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",

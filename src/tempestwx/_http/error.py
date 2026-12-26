@@ -19,7 +19,7 @@ Each exception includes the original request and response for debugging.
 The get_error() function maps status codes to appropriate exception classes.
 """
 
-from httpx import codes
+from httpx2 import codes
 
 from .base import Request, Response
 
@@ -100,7 +100,7 @@ class InternalServerError(ServerError):
     """
 
 
-class BadGatewayError(ClientError):
+class BadGatewayError(ServerError):
     """502 - Bad gateway.
 
     The server was acting as a gateway or proxy and received
