@@ -2,11 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## v0.0.7
 
 - Replace `httpx` with `httpx2`, the maintained continuation of httpx.
 - `BadGatewayError` (502) now subclasses `ServerError` instead of `ClientError`.
 - Fix a leaked synchronous HTTP client when constructing `Tempest(asynchronous=True)`.
+- Update dependencies.
 
 ## v0.0.6
 
